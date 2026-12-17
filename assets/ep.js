@@ -8,7 +8,7 @@
   var TOTAL = 10;
 
   /* The hidden code: each episode unlocks one character at a scrambled position. */
-  var CODE = ['@', 'M', 'A', 'T', 'I', 'N', 'M', 'H', 'E', '◉'];
+  var CODE = ['◉', 'M', 'A', 'T', 'I', 'N', 'M', 'H', 'E', '◉'];
   var POS = { 1: 5, 2: 1, 3: 8, 4: 3, 5: 0, 6: 6, 7: 2, 8: 9, 9: 4, 10: 7 };
 
   var TITLES = {
