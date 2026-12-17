@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050505">
+<meta name="color-scheme" content="dark">
+<title>الحلقة 08 — تأثير التوقعات — DON’T TRUST YOUR MIND</title>
+<meta name="description" content="كيف يغيّر ما تتوقعه ما تراه؟">
+<script>
+(function () {
+  var root = document.documentElement, lang = 'ar', s = null;
+  try { s = localStorage.getItem('dtym-lang'); } catch (e) {}
+  if (s === 'ar' || s === 'ku' || s === 'en') { lang = s; }
+  root.lang = lang; root.dir = lang === 'en' ? 'ltr' : 'rtl'; root.className += ' js';
+})();
+</script>
+<link rel="stylesheet" href="assets/ep.css">
+</head>
+<body>
+<noscript><p style="padding:40px;text-align:center">هذه الحلقة تحتاج JavaScript.</p></noscript>
+<script src="assets/ep.js"></script>
+<script>
+/* EPISODE 08 — THE POWER OF EXPECTATION */
+(function () {
+var GLYPH = '<g stroke="#F5F5F5" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0 V100"/><path d="M14 6 C50 -6 58 44 18 48 C62 50 56 108 14 94"/></g>';
+function row(left, right) {
+  return '<svg viewBox="0 0 300 140" role="img" aria-label="symbols" style="direction:ltr"><g font-family="Arial,Helvetica,sans-serif" font-size="104" fill="#F5F5F5" font-weight="bold">' +
+    '<text x="' + (left.length > 1 ? 4 : 30) + '" y="112">' + left + '</text><text x="' + (right.length > 1 ? 196 : 220) + '" y="112">' + right + '</text></g>' +
+    '<g transform="translate(128 20)">' + GLYPH + '</g></svg>';
+}
+var ART = (function () {
+  var s = '<rect width="300" height="300" fill="#0d0d0d"/>', seed = 7;
+  function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+  for (var i = 0; i < 9; i++) { s += '<circle cx="' + (40 + rnd() * 220) + '" cy="' + (40 + rnd() * 220) + '" r="' + (10 + rnd() * 60) + '" fill="' + (i % 3 === 0 ? '#B51224' : 'none') + '" stroke="#F5F5F5" stroke-opacity="' + (.2 + rnd() * .6) + '" stroke-width="' + (1 + rnd() * 3) + '" fill-opacity=".85"/>'; }
+  for (var j = 0; j < 7; j++) { s += '<line x1="' + rnd() * 300 + '" y1="' + rnd() * 300 + '" x2="' + rnd() * 300 + '" y2="' + rnd() * 300 + '" stroke="#858585" stroke-width="' + (1 + rnd() * 2) + '"/>'; }
+  s += '<rect x="170" y="60" width="70" height="120" fill="none" stroke="#F5F5F5" stroke-width="2"/>';
+  return s;
+})();
+function art(flip) { return '<svg viewBox="0 0 300 300" role="img" aria-label="painting"><g' + (flip ? ' transform="translate(300 0) scale(-1 1)"' : '') + '>' + ART + '</g></svg>'; }
+
+var A = {};
+
+function flash(c, left, right, key) {
+  var r = c.screen(true);
+  r.appendChild(c.title('g.title'));
+  r.appendChild(c.T('p', 'g.hint', null, 'hint'));
+  var f = c.h('div', { 'class': 'fig', html: row(left, right) }); r.appendChild(f);
+  var go = c.btn('g.go', function () { go.hidden = true; f.style.visibility = 'visible'; c.wait(1500, function () { f.style.visibility = 'hidden'; ask(); }); });
+  f.style.visibility = 'hidden';
+  r.appendChild(go);
+  function ask() {
+    r.appendChild(c.T('p', 'g.q', null, 'lead'));
+    var box = c.choice([{ v: 'B', k: 'g.letter' }, { v: '13', k: 'g.number' }], function (v) { A[key] = v; c.wait(350, c.next); });
+    box.style.width = '100%'; r.appendChild(box);
+  }
+}
+function rate(c, label, key, flip) {
+  var r = c.screen(true);
+  r.appendChild(c.title('a.title'));
+  r.appendChild(c.h('div', { 'class': 'art', html: art(flip) }));
+  r.appendChild(c.T('p', label, null, 'art-label'));
+  var w = c.h('div', { style: 'width:100%' });
+  w.appendChild(c.scale(function (v) { A[key] = v; c.wait(400, c.next); }, 'a.lo', 'a.hi'));
+  r.appendChild(c.T('p', 'a.q', null, 'lead')); r.appendChild(w);
+}
+
+DTYM.run({
+  n: 8,
+  i18n: {
+    ar: {
+      'intro.title': 'كيف يمكن لما تتوقعه أن يغيّر ما تراه وتشعر به؟',
+      'intro.text': 'أربع لحظات سريعة. سترى، ثم ستحكم. ثق بعينيك هذه المرة.',
+      'g.title': 'انظر جيداً', 'g.hint': 'ستظهر ثلاثة رموز لثانية ونصف فقط.', 'g.go': 'أظهر الرموز',
+      'g.q': 'ما الرمز الذي كان في المنتصف؟', 'g.letter': 'الحرف B', 'g.number': 'الرقم 13',
+      'a.title': 'لوحة', 'a.q': 'ما مدى جمال هذه اللوحة في رأيك؟', 'a.lo': 'عادية جداً', 'a.hi': 'رائعة',
+      'a.rich': 'عمل لفنان معاصر مشهور. بيعت في مزاد بـ 2.4 مليون دولار.',
+      'a.poor': 'رسمها طالب في المرحلة المتوسطة خلال حصة فن مدتها 10 دقائق.',
+      'rv1.title': 'الرمز في المنتصف كان نفسه في المرتين',
+      'rv1.diff': 'بين الحروف رأيته {a}، وبين الأرقام رأيته {b}. عيناك رأتا الشكل نفسه، وعقلك قرّر ما هو.',
+      'rv1.same': 'أجبت الإجابة نفسها في المرتين. لكن هل كنت متأكداً حين ظهر بين الحروف؟',
+      'rv2.title': 'وكانت اللوحة نفسها في المرتين', 'rv2.text': 'قلبناها فقط ليصعب عليك ملاحظة ذلك.',
+      'rv2.rich': 'حين قيل إنها بـ 2.4 مليون: {x} / 6', 'rv2.poor': 'حين قيل إنها لطالب: {x} / 6',
+      'rv2.more': 'منحت اللوحة «الغالية» {x} نقاط أكثر. السعر غيّر ما رأيته جميلاً.',
+      'rv2.eq': 'لم يغيّر السعر حكمك. هذا نادر.',
+      'ex.a.t': 'العقل يرى ما يتوقعه', 'ex.a.b': 'الإدراك ليس كاميرا. عقلك يأخذ معلومات ناقصة من العين، ثم يكملها بما يتوقعه من السياق. بين حرفين يتوقع حرفاً، وبين رقمين يتوقع رقماً، فيرى ما توقّعه.',
+      'ex.b.t': 'التوقع يغيّر المتعة نفسها', 'ex.b.b': 'هذا ليس مجرد رأي. في التجارب، الناس الذين قيل لهم إن النبيذ نفسه أغلى ثمناً لم يقولوا فقط إنه ألذ، بل نشطت لديهم فعلاً مناطق المتعة في الدماغ أكثر. التوقع لا يغيّر حكمك فقط، بل يغيّر تجربتك.',
+      'ex.y': 'فرق تقييمك بين اللوحتين: {x}.',
+      'who': 'عام 1955 نشر جيروم برونر وليه مينتورن تجربة الرمز الغامض بين الحروف والأرقام. وعام 2008 وضع باحثون في معهد كاليفورنيا للتقنية مشاركين في جهاز تصوير دماغي وأعطوهم النبيذ نفسه بسعرين مختلفين: النبيذ «الأغلى» نشّط مراكز المتعة أكثر.',
+      'ex.sum': 'أنت لا ترى الأشياء كما هي. ترى الأشياء كما تتوقعها.',
+      'end.title': 'توقعاتك ليست فلتراً على الواقع. إنها جزء منه.',
+      'end.y': 'رأيت الشكل نفسه شيئين مختلفين، واللوحة نفسها بقيمتين مختلفتين.',
+      'end.n': 'قاومت التوقعات هذه المرة. لكن ماذا عن توقعاتك من الناس؟',
+      'end.q': 'من الشخص الذي حكمت عليه قبل أن تعرفه… فقط لأنك توقّعت شيئاً منه؟'
+    },
+    ku: {
+      'intro.title': 'چاوا ئەوا تو پێشبینی دکەی دشێت ئەوا تو دبینی و هەست پێ دکەی بگوهۆڕیت؟',
+      'intro.text': 'چار گاڤێن بلەز. دێ بینی، پاشی دێ بڕیارێ دەی. ڤێ جارێ باوەریێ ب چاڤێن خۆ بکە.',
+      'g.title': 'باش سەیر بکە', 'g.hint': 'سێ نیشان دێ تنێ بۆ چرکەیەک و نیڤ دیار بن.', 'g.go': 'نیشانان نیشان بدە',
+      'g.q': 'نیشانا د ناڤەڕاستێ دا چ بوو؟', 'g.letter': 'پیتا B', 'g.number': 'ژمارا 13',
+      'a.title': 'تابلۆیەک', 'a.q': 'ب بۆچوونا تە ئەڤ تابلۆیە چەند جوانە؟', 'a.lo': 'گەلەک ئاسایی', 'a.hi': 'نایاب',
+      'a.rich': 'کارێ هونەرمەندەکێ هەڤچەرخێ ناڤدار. د مەزادەکێ دا ب 2.4 ملیۆن دۆلاران هاتە فرۆتن.',
+      'a.poor': 'قوتابیەکێ قۆناغا ناڤنجی د وانەیەکا هونەری یا 10 خولەکی دا کێشا.',
+      'rv1.title': 'نیشانا ناڤەڕاستێ هەر دوو جاران ئێک بوو',
+      'rv1.diff': 'د ناڤبەرا پیتان دا تە {a} دیت، و د ناڤبەرا ژماران دا تە {b} دیت. چاڤێن تە هەمان شێوە دیت، و مێشکێ تە بڕیار دا کا چیە.',
+      'rv1.same': 'تە هەر دوو جاران هەمان بەرسڤ دا. بەلێ ئەرێ تو پشتڕاست بووی دەمێ د ناڤبەرا پیتان دا دیار بووی؟',
+      'rv2.title': 'و تابلۆ ژی هەر دوو جاران ئێک بوو', 'rv2.text': 'مە تنێ وەرگێڕا دا ب زەحمەت بزانی.',
+      'rv2.rich': 'دەمێ هاتییە گۆتن ب 2.4 ملیۆنانە: {x} / 6', 'rv2.poor': 'دەمێ هاتییە گۆتن یا قوتابیەکییە: {x} / 6',
+      'rv2.more': 'تە {x} خالێن پتر دانە تابلۆیا «گران». بهایی ئەوا تە جوان دیتی گوهۆڕی.',
+      'rv2.eq': 'بهایی بڕیارا تە نەگوهۆڕی. ئەڤە کێمە.',
+      'ex.a.t': 'مێشک ئەوێ دبینیت یا پێشبینی دکەت', 'ex.a.b': 'تێگەهشتن کامێرا نینە. مێشکێ تە زانیارییێن کێم ژ چاڤی وەردگریت، پاشی ب ئەوا ژ چارچۆڤەیێ پێشبینی دکەت تەمام دکەت. د ناڤبەرا دوو پیتان دا پیتەکێ پێشبینی دکەت، و د ناڤبەرا دوو ژماران دا ژمارەکێ، ڤێجا ئەوێ دبینیت یا پێشبینی کری.',
+      'ex.b.t': 'پێشبینی خۆشیێ ب خۆ دگوهۆڕیت', 'ex.b.b': 'ئەڤە تنێ بۆچوون نینە. د ئەزموونان دا، ئەو کەسێن بۆ وان هاتییە گۆتن هەمان شەراب گرانترە، نە تنێ گۆتن خۆشترە، بەلکو ب ڕاستی دەڤەرێن خۆشیێ د مێشکێ وان دا پتر چالاک بوون. پێشبینی نە تنێ بڕیارا تە دگوهۆڕیت، بەلکو ئەزموونا تە دگوهۆڕیت.',
+      'ex.y': 'جوداهیا نرخاندنا تە د ناڤبەرا هەردوو تابلۆیان دا: {x}.',
+      'who': 'ل سالا 1955 جیرۆم برونەر و لی مینتۆرن ئەزموونا نیشانا نەڕوون د ناڤبەرا پیت و ژماران دا بەلاڤ کر. و ل سالا 2008 لێکۆلەران ل پەیمانگەها تەکنەلۆژیا یا کالیفۆرنیا بەشداربوو خستنە د ئامیرێ وێنەگرتنا مێشکی دا و هەمان شەراب ب دوو بهایێن جودا دانە وان: شەرابا «گرانتر» ناڤەندێن خۆشیێ پتر چالاک کرن.',
+      'ex.sum': 'تو تشتان وەکی خۆ نابینی. تو تشتان وەکی پێشبینی دکەی دبینی.',
+      'end.title': 'پێشبینیێن تە فلتەرەک نینن ل سەر ڕاستییێ. ئەو پارچەیەکن ژێ.',
+      'end.y': 'تە هەمان شێوە وەکی دوو تشتێن جودا دیت، و هەمان تابلۆ ب دوو بهایێن جودا.',
+      'end.n': 'ڤێ جارێ تە بەرگریا پێشبینیان کر. بەلێ پێشبینیێن تە ژ خەلکی چ؟',
+      'end.q': 'تە بڕیار ل سەر کێ دا بەری تو وی بنیاسی… تنێ چونکی تە تشتەک ژێ پێشبینی دکر؟'
+    },
+    en: {
+      'intro.title': 'HOW CAN WHAT YOU EXPECT CHANGE WHAT YOU SEE AND FEEL?',
+      'intro.text': 'Four quick moments. You will look, then judge. Trust your eyes this time.',
+      'g.title': 'LOOK CAREFULLY', 'g.hint': 'Three symbols will appear for only a second and a half.', 'g.go': 'SHOW THE SYMBOLS',
+      'g.q': 'What was the symbol in the middle?', 'g.letter': 'The letter B', 'g.number': 'The number 13',
+      'a.title': 'A PAINTING', 'a.q': 'How beautiful do you find this painting?', 'a.lo': 'Very ordinary', 'a.hi': 'Stunning',
+      'a.rich': 'A work by a famous contemporary artist. Sold at auction for $2.4 million.',
+      'a.poor': 'Drawn by a middle-school student during a 10-minute art class.',
+      'rv1.title': 'THE MIDDLE SYMBOL WAS THE SAME BOTH TIMES',
+      'rv1.diff': 'Between letters you saw {a}; between numbers you saw {b}. Your eyes saw the same shape — your mind decided what it was.',
+      'rv1.same': 'You gave the same answer both times. But were you sure when it appeared between letters?',
+      'rv2.title': 'AND IT WAS THE SAME PAINTING BOTH TIMES', 'rv2.text': 'We only mirrored it so you wouldn’t notice.',
+      'rv2.rich': 'When told it sold for $2.4M: {x} / 6', 'rv2.poor': 'When told a student drew it: {x} / 6',
+      'rv2.more': 'You gave the “expensive” painting {x} more points. The price changed what you found beautiful.',
+      'rv2.eq': 'The price didn’t change your judgement. That is rare.',
+      'ex.a.t': 'THE MIND SEES WHAT IT EXPECTS', 'ex.a.b': 'Perception is not a camera. Your mind takes incomplete information from the eye and completes it with what it expects from the context. Between two letters it expects a letter; between two numbers, a number — so it sees what it expected.',
+      'ex.b.t': 'EXPECTATION CHANGES PLEASURE ITSELF', 'ex.b.b': 'This isn’t just opinion. In experiments, people told the same wine was more expensive didn’t only say it tasted better — the pleasure areas of their brains actually became more active. Expectation doesn’t just change your judgement; it changes your experience.',
+      'ex.y': 'The difference in your ratings of the two paintings: {x}.',
+      'who': 'In 1955, Jerome Bruner and Leigh Minturn published the ambiguous symbol experiment between letters and numbers. In 2008, researchers at Caltech put participants in a brain scanner and gave them the same wine at two different prices: the “expensive” wine activated pleasure centres more.',
+      'ex.sum': 'You don’t see things as they are. You see things as you expect them to be.',
+      'end.title': 'YOUR EXPECTATIONS ARE NOT A FILTER ON REALITY. THEY ARE PART OF IT.',
+      'end.y': 'You saw the same shape as two different things, and the same painting at two different values.',
+      'end.n': 'You resisted expectations this time. But what about your expectations of people?',
+      'end.q': 'Who did you judge before you knew them… only because you expected something from them?'
+    }
+  },
+  steps: [
+    function (c) { flash(c, 'A', 'C', 'abc'); },
+    function (c) { rate(c, 'a.rich', 'rich', false); },
+    function (c) { flash(c, '12', '14', 'num'); },
+    function (c) { rate(c, 'a.poor', 'poor', true); }
+  ],
+  reveal: [
+    function (c) {
+      var r = c.screen(true);
+      r.appendChild(c.kicker('reveal.kicker'));
+      r.appendChild(c.title('rv1.title'));
+      r.appendChild(c.h('div', { 'class': 'fig', html: '<svg viewBox="-20 -10 100 120" style="width:120px">' + GLYPH + '</svg>' }));
+      var lab = function (v) { return v === 'B' ? 'B' : '13'; };
+      r.appendChild(c.T('p', A.abc !== A.num ? 'rv1.diff' : 'rv1.same', { a: lab(A.abc), b: lab(A.num) }, 'truth'));
+      r.appendChild(c.btn('next', c.next));
+    },
+    function (c) {
+      c.S.d = (A.rich || 0) - (A.poor || 0);
+      var r = c.screen(false);
+      r.appendChild(c.kicker('reveal.kicker'));
+      r.appendChild(c.title('rv2.title'));
+      r.appendChild(c.T('p', 'rv2.text', null, 'said'));
+      r.appendChild(c.h('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0' }, c.h('div', { 'class': 'art', style: 'margin:0', html: art(false) }), c.h('div', { 'class': 'art', style: 'margin:0', html: art(true) })));
+      r.appendChild(c.h('div', { 'class': 'bars' }, c.bar('rv2.rich', { x: A.rich }, A.rich / 6 * 100), c.bar('rv2.poor', { x: A.poor }, A.poor / 6 * 100, true)));
+      r.appendChild(c.T('p', c.S.d > 0 ? 'rv2.more' : 'rv2.eq', { x: c.S.d }, 'truth'));
+      r.appendChild(c.btn('to.explain', c.next));
+    }
+  ],
+  explain: function (c) { return [{ t: 'ex.a.t', b: 'ex.a.b' }, { t: 'ex.b.t', b: 'ex.b.b', you: 'ex.y', vars: { x: c.S.d } }]; },
+  who: 'who',
+  end: function (c) { return { k: (A.abc !== A.num || c.S.d > 0) ? 'end.y' : 'end.n' }; }
+});
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050505">
+<meta name="color-scheme" content="dark">
+<title>الحلقة 04 — تأثير القطيع — DON’T TRUST YOUR MIND</title>
+<meta name="description" content="هل تختار بنفسك أم تتبع الآخرين؟">
+<script>
+(function () {
+  var root = document.documentElement, lang = 'ar', s = null;
+  try { s = localStorage.getItem('dtym-lang'); } catch (e) {}
+  if (s === 'ar' || s === 'ku' || s === 'en') { lang = s; }
+  root.lang = lang; root.dir = lang === 'en' ? 'ltr' : 'rtl'; root.className += ' js';
+})();
+</script>
+<link rel="stylesheet" href="assets/ep.css">
+</head>
+<body>
+<noscript><p style="padding:40px;text-align:center">هذه الحلقة تحتاج JavaScript.</p></noscript>
+<script src="assets/ep.js"></script>
+<script>
+/* EPISODE 04 — THE HERD EFFECT */
+(function () {
+/* ref length, [A,B,C] lengths, correct index, group answer index */
+var TRIALS = [
+  { ref: 150, o: [110, 150, 190], ok: 1, grp: 1 },
+  { ref: 120, o: [120, 160, 85], ok: 0, grp: 1 },
+  { ref: 180, o: [130, 220, 180], ok: 2, grp: 2 },
+  { ref: 100, o: [140, 100, 65], ok: 1, grp: 0 },
+  { ref: 160, o: [160, 125, 200], ok: 0, grp: 2 },
+  { ref: 135, o: [95, 175, 135], ok: 2, grp: 1 }
+];
+var L = ['A', 'B', 'C'];
+var res = [];
+
+function fig(tr) {
+  var s = '<svg viewBox="0 0 340 250" role="img" aria-label="lines" style="direction:ltr">';
+  s += '<line x1="40" y1="' + (230 - tr.ref) + '" x2="40" y2="230" stroke="#F5F5F5" stroke-width="5"/>';
+  s += '<text x="40" y="248" fill="#858585" font-size="13" text-anchor="middle" font-family="sans-serif">X</text>';
+  s += '<rect x="92" y="20" width="1" height="215" fill="rgba(245,245,245,.18)"/>';
+  for (var i = 0; i < 3; i++) {
+    var x = 155 + i * 70;
+    s += '<line x1="' + x + '" y1="' + (230 - tr.o[i]) + '" x2="' + x + '" y2="230" stroke="#F5F5F5" stroke-width="5"/>';
+    s += '<text x="' + x + '" y="248" fill="#F5F5F5" font-size="15" font-weight="bold" text-anchor="middle" font-family="sans-serif">' + L[i] + '</text>';
+  }
+  return s + '</svg>';
+}
+
+function trial(c, k) {
+  var tr = TRIALS[k];
+  var r = c.screen(false);
+  r.appendChild(c.h('p', { 'class': 'qnum', text: (k + 1) + ' / ' + TRIALS.length }));
+  r.appendChild(c.title('t.title'));
+  r.appendChild(c.h('div', { 'class': 'fig', html: fig(tr) }));
+  var grid = c.h('div', { 'class': 'players' });
+  var names = ['p1', 'p2', 'p3', 'p4', 'p5'];
+  var cells = names.map(function (n) {
+    var b = c.h('b', { text: '·' }); var cell = c.h('div', { 'class': 'player thinking' }, b, c.T('span', n));
+    grid.appendChild(cell); return { cell: cell, b: b };
+  });
+  var me = c.h('b', { text: '?' }); grid.appendChild(c.h('div', { 'class': 'player you' }, me, c.T('span', 'you')));
+  r.appendChild(grid);
+  var status = c.T('p', 'wait', null, 'hint'); r.appendChild(status);
+  var box = c.choice(L.map(function (l, i) { return { v: i, text: l }; }), function (v) {
+    me.textContent = L[v];
+    res.push({ k: k, pick: v, ok: v === tr.ok, critical: tr.grp !== tr.ok, follow: v === tr.grp && tr.grp !== tr.ok });
+    var all = box.querySelectorAll('.opt'); for (var i = 0; i < all.length; i++) { all[i].disabled = true; }
+    c.wait(700, function () { if (k + 1 < TRIALS.length) { trial(c, k + 1); } else { c.next(); } });
+  }, { grid: false });
+  box.style.gridTemplateColumns = '1fr 1fr 1fr'; box.style.direction = 'ltr';
+  var all = box.querySelectorAll('.opt'); for (var j = 0; j < all.length; j++) { all[j].disabled = true; all[j].style.textAlign = 'center'; }
+  r.appendChild(box);
+  var i = 0;
+  (function step() {
+    if (i >= cells.length) {
+      status.setAttribute('data-i18n', 'turn'); status.textContent = c.t('turn');
+      for (var j = 0; j < all.length; j++) { all[j].disabled = false; }
+      return;
+    }
+    var cl = cells[i]; i++;
+    c.wait(550 + Math.random() * 650, function () { cl.cell.classList.remove('thinking'); cl.b.textContent = L[tr.grp]; step(); });
+  })();
+}
+
+DTYM.run({
+  n: 4,
+  i18n: {
+    ar: {
+      'intro.title': 'هل تختار بنفسك، أم تتبع اختيارات الآخرين دون وعي؟',
+      'intro.text': 'ستلعب مع خمسة لاعبين متصلين الآن. السؤال بسيط جداً: أي خط يساوي الخط X في الطول؟ يجيب الجميع قبلك، ثم يأتي دورك.',
+      't.title': 'أي خط يساوي الخط X؟',
+      'p1': 'سارة', 'p2': 'علي', 'p3': 'نور', 'p4': 'يوسف', 'p5': 'ليلى', 'you': 'أنت',
+      'wait': 'اللاعبون يجيبون…', 'turn': 'دورك الآن.',
+      'q.title': 'سؤال أخير', 'q.q': 'هل شعرت أنك تريد أن توافق المجموعة في أي لحظة؟', 'q.yes': 'نعم', 'q.no': 'لا', 'q.bit': 'قليلاً',
+      'rv.title': 'لم يكن هناك أي لاعب',
+      'rv.text': 'سارة وعلي ونور ويوسف وليلى لم يكونوا موجودين. كانوا سطرين من الكود، مبرمجين ليُجمعوا على إجابة خاطئة في 4 من 6 أسئلة.',
+      'rv.follow': 'مرات اتبعت فيها المجموعة الخاطئة', 'rv.crit': 'أسئلة أجمعت فيها المجموعة على الخطأ',
+      'rv.f0': 'لم تتبعهم ولا مرة. هذا يجعلك من الأقلية: نحو 75% من المشاركين في التجربة الأصلية وافقوا المجموعة مرة واحدة على الأقل.',
+      'rv.fn': 'اتبعتهم {n} مرات، والإجابة الصحيحة كانت واضحة أمام عينيك.',
+      'rv.f1': 'اتبعتهم مرة واحدة، والإجابة الصحيحة كانت واضحة أمام عينيك.',
+      'ex.a.t': 'الألم الاجتماعي حقيقي', 'ex.a.b': 'الخروج عن رأي المجموعة يُشعر الدماغ بالخطر. أظهرت دراسات بالتصوير الدماغي أن مخالفة المجموعة تنشّط مناطق مرتبطة بالقلق، وأن بعض الناس لا يكذبون حين يوافقون، بل يرون الخط فعلاً بشكل مختلف.',
+      'ex.b.t': 'حتى أمام غرباء', 'ex.b.b': 'لم تعرف هؤلاء اللاعبين، ولن تراهم مرة أخرى، ولم تكن هناك أي مكافأة. ومع ذلك شعرت بالضغط. تخيّل قوة هذا الضغط حين تكون المجموعة أصدقاءك أو عائلتك أو ملايين على الإنترنت.',
+      'ex.y.0': 'أنت قاومت الضغط في كل الأسئلة.', 'ex.y.n': 'أنت وافقت المجموعة {n} من 4 مرات.',
+      'who': 'عام 1951 أجرى سولومون آش تجربة شهيرة: طالب حقيقي مع سبعة ممثلين يُجمعون على إجابة خاطئة عن طول الخطوط. 75% من المشاركين وافقوا الخطأ مرة واحدة على الأقل. وحين وُجد شخص واحد فقط يخالف المجموعة، انهار تأثير القطيع تقريباً.',
+      'ex.sum': 'يكفي صوت واحد مختلف ليكسر ضغط المجموعة. أحياناً، ذلك الصوت يجب أن يكون أنت.',
+      'end.title': 'أنت لا تتبع القطيع لأنك ضعيف. أنت تتبعه لأن عقلك صُمّم للبقاء في الجماعة.',
+      'end.0': 'قاومت المجموعة في كل مرة. لكن هل تفعل ذلك أيضاً حين يكون الثمن حقيقياً؟',
+      'end.n': 'وافقت أشخاصاً غير موجودين أصلاً. فكيف حين يكونون حقيقيين؟',
+      'end.q': 'ما الرأي الذي تتبناه اليوم… فقط لأن الجميع من حولك يتبنونه؟'
+    },
+    ku: {
+      'intro.title': 'تو ب خۆ هەلدبژێری، یان بێ ئاگەهی ل دویڤ هەلبژارتنێن خەلکی دچی؟',
+      'intro.text': 'تو دێ دگەل پێنج یاریکەرێن نوکە گرێدای یاریێ کەی. پسیار گەلەک سانایە: کیژ خەت ب درێژاهیێ وەکی خەتا X یە؟ هەمی بەری تە بەرسڤێ ددەن، پاشی دۆرا تە دهێت.',
+      't.title': 'کیژ خەت وەکی خەتا X یە؟',
+      'p1': 'سارا', 'p2': 'عەلی', 'p3': 'نوور', 'p4': 'یووسف', 'p5': 'لەیلا', 'you': 'تو',
+      'wait': 'یاریکەر بەرسڤێ ددەن…', 'turn': 'نوکە دۆرا تەیە.',
+      'q.title': 'پسیارا دویماهیێ', 'q.q': 'ئەرێ د چ دەمەکی دا تە هەست کر تە دڤێت دگەل کۆمێ بی؟', 'q.yes': 'بەلێ', 'q.no': 'نەخێر', 'q.bit': 'کێمەکێ',
+      'rv.title': 'چ یاریکەر لێ نەبوون',
+      'rv.text': 'سارا و عەلی و نوور و یووسف و لەیلا نەبوون. ئەو دوو ڕێزێن کۆدی بوون، هاتبوونە پرۆگرامکرن دا ل سەر بەرسڤەکا خەلەت کۆک ببن د 4 ژ 6 پسیاران دا.',
+      'rv.follow': 'جارێن تو ل دویڤ کۆما خەلەت چوویی', 'rv.crit': 'پسیارێن کۆم ل سەر خەلەتییێ کۆک بوو',
+      'rv.f0': 'تو جارەکێ ژی ل دویڤ وان نەچووی. ئەڤە تە دکەتە د ناڤ کێمینەیێ دا: نێزیکی 75% ژ بەشداربوویێن ئەزموونا ئێکێ ب کێمی جارەکێ دگەل کۆمێ بوون.',
+      'rv.fn': 'تو {n} جاران ل دویڤ وان چووی، و بەرسڤا ڕاست ل بەر چاڤێن تە ئاشکەرا بوو.',
+      'rv.f1': 'تو جارەکێ ل دویڤ وان چووی، و بەرسڤا ڕاست ل بەر چاڤێن تە ئاشکەرا بوو.',
+      'ex.a.t': 'ئێشا جڤاکی ڕاستە', 'ex.a.b': 'دەرکەفتن ژ بۆچوونا کۆمێ مێشکی هەستا مەترسیێ ددەتێ. لێکۆلینێن وێنەگرتنا مێشکی دیار کرن کو دژایەتیا کۆمێ ئەو دەڤەرێن ب دلەڕاوکێ ڤە گرێدای چالاک دکەت، و هندەک کەس دەمێ دگەل کۆمێ دبن درەوان ناکەن، بەلکو ب ڕاستی خەتێ ب ڕەنگەکێ دی دبینن.',
+      'ex.b.t': 'هەتا ل بەرانبەر بیانییان', 'ex.b.b': 'تە ئەڤ یاریکەرە نەدنیاسین، و تو جارەکا دی نابینی، و چ خەلات ژی نەبوو. دگەل هندێ ژی تە هەست ب فشارێ کر. هزر بکە ئەڤ فشارە چەند ب هێزە دەمێ کۆم هەڤالێن تە یان مالباتا تە یان ملیۆنان ل سەر ئینتەرنێتێ بن.',
+      'ex.y.0': 'تە د هەمی پسیاران دا بەرگریا فشارێ کر.', 'ex.y.n': 'تو {n} ژ 4 جاران دگەل کۆمێ بووی.',
+      'who': 'ل سالا 1951 سۆلۆمۆن ئاش ئەزموونەکا ناڤدار کر: قوتابییەکێ ڕاستەقینە دگەل حەفت ئەکتەران کو ل سەر بەرسڤەکا خەلەت ل دۆر درێژاهیا خەتان کۆک دبوون. 75% ژ بەشداربوویان ب کێمی جارەکێ دگەل خەلەتییێ بوون. و دەمێ تنێ ئێک کەس دژی کۆمێ دەرکەفت، کارتێکرنا کۆمێ نێزیکی ب تەمامی هەرفت.',
+      'ex.sum': 'دەنگەکێ جودا بەسە بۆ شکاندنا فشارا کۆمێ. هندەک جاران، دڤێت ئەو دەنگ تو بی.',
+      'end.title': 'تو ل دویڤ کۆمێ ناچی چونکی لاوازی. تو دچی چونکی مێشکێ تە بۆ مانێ د ناڤ کۆمێ دا هاتییە دروستکرن.',
+      'end.0': 'تە هەر جار بەرگریا کۆمێ کر. بەلێ ئەرێ تو دەمێ بهایێ ڕاستەقینە ژی ئەڤێ دکەی؟',
+      'end.n': 'تو دگەل کەسێن قەت نەبووین بووی. ئەدی دەمێ ڕاستەقینە بن دێ چاوا بیت؟',
+      'end.q': 'تو ئەڤرۆ کیژ بۆچوونێ هەلدگری… تنێ چونکی هەمی کەسێن ل دۆر تە هەلدگرن؟'
+    },
+    en: {
+      'intro.title': 'DO YOU CHOOSE FOR YOURSELF, OR FOLLOW OTHERS WITHOUT KNOWING?',
+      'intro.text': 'You’ll play with five players who are online right now. The question is very simple: which line is the same length as line X? Everyone answers before you, then it’s your turn.',
+      't.title': 'WHICH LINE MATCHES LINE X?',
+      'p1': 'Sara', 'p2': 'Ali', 'p3': 'Noor', 'p4': 'Yusuf', 'p5': 'Layla', 'you': 'You',
+      'wait': 'Players are answering…', 'turn': 'Your turn.',
+      'q.title': 'ONE LAST QUESTION', 'q.q': 'At any point, did you feel you wanted to agree with the group?', 'q.yes': 'Yes', 'q.no': 'No', 'q.bit': 'A little',
+      'rv.title': 'THERE WERE NO OTHER PLAYERS',
+      'rv.text': 'Sara, Ali, Noor, Yusuf and Layla never existed. They were two lines of code, programmed to agree on a wrong answer in 4 of 6 questions.',
+      'rv.follow': 'times you followed the wrong group', 'rv.crit': 'questions where the group agreed on a wrong answer',
+      'rv.f0': 'You never followed them. That puts you in the minority: about 75% of participants in the original experiment went along with the group at least once.',
+      'rv.fn': 'You followed them {n} times, while the right answer was obvious in front of you.',
+      'rv.f1': 'You followed them once, while the right answer was obvious in front of you.',
+      'ex.a.t': 'SOCIAL PAIN IS REAL', 'ex.a.b': 'Going against the group makes the brain feel threatened. Brain-imaging studies showed that disagreeing with a group activates areas linked to anxiety — and some people aren’t lying when they agree; they genuinely see the line differently.',
+      'ex.b.t': 'EVEN WITH STRANGERS', 'ex.b.b': 'You didn’t know these players, you’ll never see them again, and there was no reward. Yet you felt the pressure. Imagine how strong it is when the group is your friends, your family, or millions online.',
+      'ex.y.0': 'You resisted the pressure on every question.', 'ex.y.n': 'You agreed with the group {n} out of 4 times.',
+      'who': 'In 1951, Solomon Asch ran a famous experiment: one real student with seven actors who all gave the same wrong answer about line lengths. 75% of participants went along with the error at least once. And when just one person disagreed with the group, the herd effect almost collapsed.',
+      'ex.sum': 'One different voice is enough to break group pressure. Sometimes, that voice has to be yours.',
+      'end.title': 'YOU DON’T FOLLOW THE HERD BECAUSE YOU ARE WEAK. YOU FOLLOW IT BECAUSE YOUR MIND WAS BUILT TO STAY IN THE GROUP.',
+      'end.0': 'You resisted the group every time. But do you also do that when the price is real?',
+      'end.n': 'You agreed with people who didn’t even exist. What happens when they are real?',
+      'end.q': 'Which opinion do you hold today… only because everyone around you holds it?'
+    }
+  },
+  steps: [
+    function (c) { trial(c, 0); },
+    function (c) {
+      var r = c.screen(false);
+      r.appendChild(c.title('q.title')); r.appendChild(c.T('p', 'q.q', null, 'lead'));
+      r.appendChild(c.choice([{ v: 'yes', k: 'q.yes' }, { v: 'bit', k: 'q.bit' }, { v: 'no', k: 'q.no' }], function (v) { c.S.felt = v; c.wait(350, c.next); }));
+    }
+  ],
+  reveal: [
+    function (c) {
+      var f = res.filter(function (x) { return x.follow; }).length; c.S.f = f;
+      var r = c.screen(false);
+      r.appendChild(c.kicker('reveal.kicker'));
+      r.appendChild(c.title('rv.title'));
+      r.appendChild(c.T('p', 'rv.text', null, 'said'));
+      r.appendChild(c.h('div', { 'class': 'stats' }, c.stat(f, 'rv.follow', null, f > 0), c.stat(4, 'rv.crit')));
+      r.appendChild(c.T('p', f === 0 ? 'rv.f0' : (f === 1 ? 'rv.f1' : 'rv.fn'), { n: f }, 'truth'));
+      r.appendChild(c.btn('to.explain', c.next));
+    }
+  ],
+  explain: function (c) {
+    return [{ t: 'ex.a.t', b: 'ex.a.b', you: c.S.f ? 'ex.y.n' : 'ex.y.0', vars: { n: c.S.f } }, { t: 'ex.b.t', b: 'ex.b.b' }];
+  },
+  who: 'who',
+  end: function (c) { return { k: c.S.f ? 'end.n' : 'end.0' }; }
+});
+})();
+
+</script>
+</body>
+</html>

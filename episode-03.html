@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050505">
+<meta name="color-scheme" content="dark">
+<title>الحلقة 03 — وهم الحقيقة — DON’T TRUST YOUR MIND</title>
+<meta name="description" content="لماذا نصدّق المعلومة عندما نسمعها مراراً؟">
+<script>
+(function () {
+  var root = document.documentElement, lang = 'ar', s = null;
+  try { s = localStorage.getItem('dtym-lang'); } catch (e) {}
+  if (s === 'ar' || s === 'ku' || s === 'en') { lang = s; }
+  root.lang = lang; root.dir = lang === 'en' ? 'ltr' : 'rtl'; root.className += ' js';
+})();
+</script>
+<link rel="stylesheet" href="assets/ep.css">
+</head>
+<body>
+<noscript><p style="padding:40px;text-align:center">هذه الحلقة تحتاج JavaScript.</p></noscript>
+<script src="assets/ep.js"></script>
+<script>
+/* EPISODE 03 — THE ILLUSION OF TRUTH */
+(function () {
+var IDS = ['s1', 's2', 's3', 's4', 's5', 's6', 's7', 's8'];
+function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
+var ORDER = shuffle(IDS), SEEN = ORDER.slice(0, 4), TEST = shuffle(IDS);
+var interest = {}, truth = {};
+
+function avg(list) { var s = 0, n = 0; list.forEach(function (k) { if (truth[k]) { s += truth[k]; n++; } }); return n ? s / n : 0; }
+
+function rateScreen(c, id, i, total, mode) {
+  var r = c.screen(false);
+  r.appendChild(c.h('p', { 'class': 'qnum', text: (i + 1) + ' / ' + total }));
+  r.appendChild(c.title(mode === 'i' ? 'i.title' : 't.title'));
+  r.appendChild(c.T('p', id, null, 'stmt'));
+  r.appendChild(c.scale(function (v) {
+    (mode === 'i' ? interest : truth)[id] = v;
+    c.wait(380, function () { if (i + 1 < total) { rateScreen(c, mode === 'i' ? SEEN[i + 1] : TEST[i + 1], i + 1, total, mode); } else { c.next(); } });
+  }, mode === 'i' ? 'i.lo' : 't.lo', mode === 'i' ? 'i.hi' : 't.hi'));
+}
+
+DTYM.run({
+  n: 3,
+  i18n: {
+    ar: {
+      'intro.title': 'لماذا نصدّق المعلومة عندما نسمعها مراراً؟',
+      'intro.text': 'سنعرض عليك معلومات عامة. أولاً قيّم مدى إثارتها لاهتمامك، ثم قيّم مدى صحتها. لا توجد إجابة خاطئة… أو هكذا تظن.',
+      'i.title': 'ما مدى إثارة هذه المعلومة لاهتمامك؟', 'i.lo': 'مملة', 'i.hi': 'مثيرة جداً',
+      'd.title': 'استراحة قصيرة', 'd.q': 'كم يساوي 13 + 29؟',
+      't.title': 'هل هذه المعلومة صحيحة؟', 't.lo': 'خاطئة قطعاً', 't.hi': 'صحيحة قطعاً',
+      's1': 'نحن نستخدم 10% فقط من أدمغتنا.', 'f1': 'نستخدم تقريباً كل أجزاء الدماغ، وإن لم تعمل كلها في اللحظة نفسها.',
+      's2': 'سور الصين العظيم يُرى بالعين المجردة من القمر.', 'f2': 'لا يُرى من القمر أبداً، وبالكاد يُرى من المدار القريب.',
+      's3': 'ذاكرة السمكة الذهبية لا تتجاوز ثلاث ثوانٍ.', 'f3': 'السمكة الذهبية تتذكر لأشهر، ويمكن تدريبها.',
+      's4': 'البرق لا يضرب المكان نفسه مرتين.', 'f4': 'مبنى إمباير ستيت يضربه البرق نحو 20 مرة كل سنة.',
+      's5': 'الشعر والأظافر تستمر في النمو بعد الموت.', 'f5': 'الجلد يجفّ وينكمش، فتبدو أطول.',
+      's6': 'الثيران تغضب من اللون الأحمر.', 'f6': 'الثيران لا تميّز الأحمر جيداً؛ ما يثيرها هو حركة القماش.',
+      's7': 'السكر يجعل الأطفال مفرطي النشاط.', 'f7': 'الدراسات لم تجد ذلك؛ الذي يتغير هو توقعات الأهل.',
+      's8': 'للإنسان خمس حواس فقط.', 'f8': 'لدينا حواس أكثر: التوازن، الحرارة، الألم، والإحساس بموضع الجسم.',
+      'rv.title': 'كل المعلومات الثماني خاطئة',
+      'rv.text': 'أربع منها عرضناها عليك قبل دقيقة فقط، وطلبنا رأيك في «إثارتها» لا في صحتها. هكذا قيّمت صحتها:',
+      'rv.seen': 'المعلومات التي رأيتها من قبل: {x} / 6', 'rv.new': 'المعلومات الجديدة: {x} / 6',
+      'rv.more': 'صدّقت المعلومات المكررة أكثر. رأيتها مرة واحدة فقط، وكان ذلك كافياً.',
+      'rv.less': 'هذه المرة لم يخدعك التكرار. لكنه يعمل عند أغلب الناس، حتى عند من يعرف الحقيقة.',
+      'rv.list': 'الحقيقة:', 'rv.seenTag': 'رأيتها قبل قليل',
+      'ex.a.t': 'المألوف يبدو صحيحاً', 'ex.a.b': 'حين ترى معلومة للمرة الثانية يعالجها عقلك بسهولة أكبر. هذه السهولة يفسّرها العقل خطأً على أنها «صدق». لا يسأل: هل هذا صحيح؟ بل يسأل: هل يبدو مألوفاً؟',
+      'ex.b.t': 'المعرفة لا تحميك تماماً', 'ex.b.b': 'وجدت الدراسات أن التكرار يرفع تصديق المعلومة حتى لدى أشخاص يعرفون الإجابة الصحيحة. لهذا تنجح الإعلانات والشائعات: ليس لأنها مقنعة، بل لأنها تتكرر.',
+      'ex.y.more': 'وقد أعطيت المعلومات المكررة تقييماً أعلى بـ {x} نقطة.', 'ex.y.less': 'وأنت لم تتأثر بالتكرار هذه المرة.',
+      'who': 'عام 1977 طلبت لين هاشر وزملاؤها من طلاب تقييم صحة 60 معلومة، على ثلاث جلسات تفصل بينها أسبوعان. المعلومات التي تكررت صارت أكثر «صدقاً» في نظرهم، سواء كانت صحيحة أم لا. سُمّي هذا «تأثير وهم الحقيقة».',
+      'ex.sum': 'التكرار لا يجعل المعلومة صحيحة. يجعلها مألوفة فقط، وعقلك لا يفرّق بين الاثنين.',
+      'end.title': 'الكذبة التي تسمعها كثيراً تبدأ بأن تبدو مثل الحقيقة.',
+      'end.more': 'في دقيقتين فقط، تكرار واحد كان كافياً ليغيّر حكمك.',
+      'end.less': 'قاومت هذه المرة. لكن كم معلومة تصدّقها اليوم فقط لأنك سمعتها كثيراً؟',
+      'end.q': 'ما الشيء الذي تؤمن به اليوم… فقط لأنك سمعته مرات كثيرة؟'
+    },
+    ku: {
+      'intro.title': 'بۆچی ئەم باوەریێ ب زانیارییەکێ دکەین دەمێ گەلەک جاران دبهیزین؟',
+      'intro.text': 'دێ هندەک زانیارییێن گشتی نیشا تە دەین. پێشی بنرخینە کا چەند بالکێشن، پاشی بنرخینە کا چەند ڕاستن. چ بەرسڤا خەلەت نینە… یان وەسا هزر دکەی.',
+      'i.title': 'ئەڤ زانیاری چەند بۆ تە بالکێشە؟', 'i.lo': 'بێزار', 'i.hi': 'زۆر بالکێش',
+      'd.title': 'بێهنڤەدانەکا کورت', 'd.q': '13 + 29 دبیتە چەند؟',
+      't.title': 'ئەڤ زانیاری ڕاستە؟', 't.lo': 'ب تەمامی خەلەتە', 't.hi': 'ب تەمامی ڕاستە',
+      's1': 'ئەم تنێ 10% ژ مێشکێ خۆ ب کار دئینین.', 'f1': 'ئەم نێزیکی هەمی پارچێن مێشکی ب کار دئینین، هەرچەندە هەمی د ئێک دەم دا کار ناکەن.',
+      's2': 'دیوارێ مەزن یێ چینێ ژ هەیڤێ ب چاڤ دهێتە دیتن.', 'f2': 'قەت ژ هەیڤێ ناهێتە دیتن، و ب زەحمەت ژ خولگەها نێزیک دهێتە دیتن.',
+      's3': 'بیرهاتنا ماسیا زێڕین ژ سێ چرکەیان پتر نینە.', 'f3': 'ماسیا زێڕین بۆ چەند هەیڤان بیر دئینیت، و دشێت بهێتە ڕاهێنان.',
+      's4': 'برویسک دوو جاران ل هەمان جهـ نادەت.', 'f4': 'ئاڤاهیێ ئێمپایەر ستەیت هەر سال نێزیکی 20 جاران برویسک لێ ددەت.',
+      's5': 'پرچ و نینووک پشتی مرنێ ژی مەزن دبن.', 'f5': 'پێست هشک دبیت و دکێشیت، لەوا درێژتر دیار دبن.',
+      's6': 'گا ژ ڕەنگێ سۆر تووڕە دبن.', 'f6': 'گا ڕەنگێ سۆر باش جودا ناکەن؛ ئەوا وان تووڕە دکەت لڤینا پارچەیێ قوماشییە.',
+      's7': 'شەکر زارۆکان زێدە چالاک دکەت.', 'f7': 'لێکۆلینان ئەڤە نەدیتییە؛ ئەوا دگوهۆڕیت پێشبینیا دایک و بابانە.',
+      's8': 'مرۆڤی تنێ پێنج هەست هەنە.', 'f8': 'مە پتر هەست هەنە: هەڤسەنگی، گەرمی، ئێش، و هەستکرن ب جهێ لەشی.',
+      'rv.title': 'هەر هەشت زانیاری خەلەت بوون',
+      'rv.text': 'چار ژ وان مە بەری خولەکەکێ نیشا تە دابوون، و مە پسیارا «بالکێشییێ» ژ تە کربوو نە یا ڕاستییێ. ڤە تە وەسا ڕاستیا وان نرخاند:',
+      'rv.seen': 'زانیارییێن تە بەرێ دیتین: {x} / 6', 'rv.new': 'زانیارییێن نوو: {x} / 6',
+      'rv.more': 'تە پتر باوەری ب زانیارییێن دووبارەبووی کر. تە تنێ جارەکێ دیتبوون، و ئەو بەس بوو.',
+      'rv.less': 'ڤێ جارێ دووبارەکرنێ تو نەخاپاندی. بەلێ ل دەف پترییا خەلکی کار دکەت، هەتا ل دەف وان ژی یێن ڕاستییێ دزانن.',
+      'rv.list': 'ڕاستی:', 'rv.seenTag': 'تە بەری نوکە دیتبوو',
+      'ex.a.t': 'یا نیاس ڕاست دیار دبیت', 'ex.a.b': 'دەمێ تو زانیارییەکێ جارا دووێ دبینی، مێشکێ تە ب ساناهیتر کار ل سەر دکەت. مێشک ڤێ ساناهیێ ب خەلەتی وەکی «ڕاستی» تێدگەهیت. پسیار ناکەت: ئەرێ ئەڤە ڕاستە؟ بەلکو پسیار دکەت: ئەرێ نیاس دیار دبیت؟',
+      'ex.b.t': 'زانین تە ب تەمامی ناپارێزیت', 'ex.b.b': 'لێکۆلینان دیتییە کو دووبارەکرن باوەریێ ب زانیارییێ زێدە دکەت هەتا ل دەف وان کەسێن بەرسڤا ڕاست دزانن. لەوا ڕیکلام و دەنگوباس سەردکەڤن: نە ژبەر کو قایلکەرن، بەلکو ژبەر کو دووبارە دبن.',
+      'ex.y.more': 'و تە {x} خالێن پتر دانە زانیارییێن دووبارەبووی.', 'ex.y.less': 'و ڤێ جارێ دووبارەکرنێ کار ل تە نەکر.',
+      'who': 'ل سالا 1977 لین هاشەر و هەڤالێن وێ ژ قوتابییان خواست کو ڕاستیا 60 زانیارییان بنرخینن، د سێ دانیشتنان دا ب دوو هەفتیان ژێک دویر. ئەو زانیارییێن دووبارە بووین ل دەف وان «ڕاستتر» لێ هاتن، ڕاست بن یان نە. ئەڤە ب «کارتێکرنا وەهما ڕاستییێ» هاتە ناڤکرن.',
+      'ex.sum': 'دووبارەکرن زانیارییێ ڕاست ناکەت. تنێ نیاس دکەت، و مێشکێ تە جوداهیێ د ناڤبەرا هەردووکان دا ناکەت.',
+      'end.title': 'ئەو درەوا تو گەلەک دبهیزی، دەست پێ دکەت وەکی ڕاستییێ دیار ببیت.',
+      'end.more': 'تنێ د دوو خولەکان دا، دووبارەکرنەک بەس بوو بۆ گوهۆڕینا بڕیارا تە.',
+      'end.less': 'ڤێ جارێ تە بەرگری کر. بەلێ ئەڤرۆ باوەریا تە ب چەند زانیارییان هەیە تنێ ژبەر کو گەلەک جاران تە بهیستینە؟',
+      'end.q': 'تو ئەڤرۆ باوەریێ ب چ تشتی دکەی… تنێ ژبەر کو گەلەک جاران تە بهیستییە؟'
+    },
+    en: {
+      'intro.title': 'WHY DO WE BELIEVE THINGS WE HEAR AGAIN AND AGAIN?',
+      'intro.text': 'We will show you some general facts. First rate how interesting they are, then rate how true they are. There are no wrong answers… or so you think.',
+      'i.title': 'HOW INTERESTING IS THIS FACT?', 'i.lo': 'Boring', 'i.hi': 'Fascinating',
+      'd.title': 'A SHORT BREAK', 'd.q': 'What is 13 + 29?',
+      't.title': 'IS THIS TRUE?', 't.lo': 'Definitely false', 't.hi': 'Definitely true',
+      's1': 'We only use 10% of our brains.', 'f1': 'We use virtually every part of the brain, even if not all at the same moment.',
+      's2': 'The Great Wall of China is visible to the naked eye from the Moon.', 'f2': 'It is never visible from the Moon, and barely visible from low orbit.',
+      's3': 'A goldfish’s memory lasts only three seconds.', 'f3': 'Goldfish remember for months and can be trained.',
+      's4': 'Lightning never strikes the same place twice.', 'f4': 'The Empire State Building is struck about 20 times a year.',
+      's5': 'Hair and nails keep growing after death.', 'f5': 'The skin dries and retracts, so they only look longer.',
+      's6': 'Bulls are enraged by the colour red.', 'f6': 'Bulls barely see red; it’s the movement of the cape that provokes them.',
+      's7': 'Sugar makes children hyperactive.', 'f7': 'Studies found no such effect; what changes is the parents’ expectations.',
+      's8': 'Humans have only five senses.', 'f8': 'We have more: balance, temperature, pain, and the sense of body position.',
+      'rv.title': 'ALL EIGHT FACTS WERE FALSE',
+      'rv.text': 'Four of them we showed you just a minute ago, and we asked how “interesting” they were, not whether they were true. Here is how you rated their truth:',
+      'rv.seen': 'Facts you had seen before: {x} / 6', 'rv.new': 'New facts: {x} / 6',
+      'rv.more': 'You believed the repeated facts more. You had seen them only once, and that was enough.',
+      'rv.less': 'Repetition didn’t fool you this time. But it works on most people — even people who know the truth.',
+      'rv.list': 'The truth:', 'rv.seenTag': 'you had seen this',
+      'ex.a.t': 'FAMILIAR FEELS TRUE', 'ex.a.b': 'When you see a statement for the second time, your mind processes it more easily. The mind mistakes this ease for “truth”. It doesn’t ask: is this true? It asks: does this feel familiar?',
+      'ex.b.t': 'KNOWING DOESN’T FULLY PROTECT YOU', 'ex.b.b': 'Studies found that repetition increases belief even among people who know the right answer. That is why ads and rumours work: not because they are convincing, but because they are repeated.',
+      'ex.y.more': 'You rated the repeated facts {x} points higher.', 'ex.y.less': 'And repetition didn’t affect you this time.',
+      'who': 'In 1977, Lynn Hasher and colleagues asked students to rate the truth of 60 statements over three sessions two weeks apart. Statements that were repeated became more “true” in their eyes — whether they were true or not. It became known as the illusory truth effect.',
+      'ex.sum': 'Repetition doesn’t make something true. It only makes it familiar — and your mind can’t tell the difference.',
+      'end.title': 'A LIE YOU HEAR OFTEN ENOUGH STARTS TO SOUND LIKE THE TRUTH.',
+      'end.more': 'In just two minutes, a single repetition was enough to change your judgement.',
+      'end.less': 'You resisted this time. But how many things do you believe today only because you heard them so often?',
+      'end.q': 'What do you believe today… only because you have heard it many times?'
+    }
+  },
+  steps: [
+    function (c) { rateScreen(c, SEEN[0], 0, 4, 'i'); },
+    function (c) {
+      var r = c.screen(false);
+      r.appendChild(c.title('d.title')); r.appendChild(c.T('p', 'd.q', null, 'lead'));
+      r.appendChild(c.choice([{ v: 1, text: '41' }, { v: 2, text: '42' }, { v: 3, text: '43' }, { v: 4, text: '32' }], function () { c.wait(350, c.next); }, { grid: true }));
+    },
+    function (c) { rateScreen(c, TEST[0], 0, 8, 't'); }
+  ],
+  reveal: [
+    function (c) {
+      var NEW = IDS.filter(function (k) { return SEEN.indexOf(k) < 0; });
+      c.S.seen = avg(SEEN); c.S.nw = avg(NEW); c.S.diff = c.S.seen - c.S.nw;
+      var r = c.screen(false);
+      r.appendChild(c.kicker('reveal.kicker'));
+      r.appendChild(c.title('rv.title'));
+      r.appendChild(c.T('p', 'rv.text', null, 'said'));
+      var bars = c.h('div', { 'class': 'bars' });
+      bars.appendChild(c.bar('rv.seen', { x: c.S.seen.toFixed(1) }, c.S.seen / 6 * 100));
+      bars.appendChild(c.bar('rv.new', { x: c.S.nw.toFixed(1) }, c.S.nw / 6 * 100, true));
+      r.appendChild(bars);
+      r.appendChild(c.T('p', c.S.diff > 0 ? 'rv.more' : 'rv.less', null, 'truth'));
+      r.appendChild(c.T('p', 'rv.list', null, 'kicker'));
+      IDS.forEach(function (k, i) {
+        var card = c.h('div', { 'class': 'card' }, c.T('h3', k, null, 'display'), c.T('p', 'f' + (i + 1)));
+        card.firstChild.style.textDecoration = 'line-through'; card.firstChild.style.textDecorationColor = '#B51224';
+        if (SEEN.indexOf(k) >= 0) { card.appendChild(c.T('p', 'rv.seenTag', null, 'you')); }
+        r.appendChild(card);
+      });
+      r.appendChild(c.btn('to.explain', c.next));
+    }
+  ],
+  explain: function (c) {
+    return [
+      { t: 'ex.a.t', b: 'ex.a.b', you: c.S.diff > 0 ? 'ex.y.more' : 'ex.y.less', vars: { x: c.S.diff.toFixed(1) } },
+      { t: 'ex.b.t', b: 'ex.b.b' }
+    ];
+  },
+  who: 'who',
+  end: function (c) { return { k: c.S.diff > 0 ? 'end.more' : 'end.less' }; }
+});
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050505">
+<meta name="color-scheme" content="dark">
+<title>الحلقة 05 — خداع الثقة — DON’T TRUST YOUR MIND</title>
+<meta name="description" content="لماذا نثق بإجاباتنا حتى عندما نكون مخطئين؟">
+<script>
+(function () {
+  var root = document.documentElement, lang = 'ar', s = null;
+  try { s = localStorage.getItem('dtym-lang'); } catch (e) {}
+  if (s === 'ar' || s === 'ku' || s === 'en') { lang = s; }
+  root.lang = lang; root.dir = lang === 'en' ? 'ltr' : 'rtl'; root.className += ' js';
+})();
+</script>
+<link rel="stylesheet" href="assets/ep.css">
+</head>
+<body>
+<noscript><p style="padding:40px;text-align:center">هذه الحلقة تحتاج JavaScript.</p></noscript>
+<script src="assets/ep.js"></script>
+<script>
+/* EPISODE 05 — THE CONFIDENCE TRAP */
+(function () {
+var Q = [
+  { id: 'q1', o: ['q1a', 'q1b', 'q1c', 'q1d'], ok: 'q1b' },
+  { id: 'q2', o: ['q2a', 'q2b', 'q2c', 'q2d'], ok: 'q2b' },
+  { id: 'q3', o: ['q3a', 'q3b', 'q3c', 'q3d'], ok: 'q3b' },
+  { id: 'q4', o: ['q4a', 'q4b'], ok: 'q4a' },
+  { id: 'q5', o: ['q5a', 'q5b', 'q5c'], ok: 'q5b' },
+  { id: 'q6', o: ['q6a', 'q6b', 'q6c'], ok: 'q6b' }
+];
+var ans = [];
+
+function ask(c, k) {
+  var q = Q[k], pick = null, conf = 70;
+  var r = c.screen(false);
+  r.appendChild(c.h('p', { 'class': 'qnum', text: (k + 1) + ' / ' + Q.length }));
+  r.appendChild(c.T('p', q.id, null, 'stmt'));
+  var nb = c.btn('next', function () {
+    ans.push({ q: q, pick: pick, conf: conf, ok: pick === q.ok });
+    if (k + 1 < Q.length) { ask(c, k + 1); } else { c.next(); }
+  });
+  nb.disabled = true;
+  var confBox = c.h('div', { hidden: 'hidden' });
+  r.appendChild(c.choice(q.o.map(function (o) { return { v: o, k: o }; }), function (v) { pick = v; confBox.hidden = false; nb.disabled = false; }, { grid: q.o.length === 4 }));
+  confBox.appendChild(c.T('p', 'conf', null, 'hint'));
+  var val = c.h('div', { 'class': 'range-v', text: conf + '%' });
+  var rg = c.h('input', { type: 'range', min: '30', max: '100', step: '10', value: String(conf), 'class': 'range' });
+  rg.setAttribute('aria-label', c.t('conf'));
+  rg.addEventListener('input', function () { conf = +rg.value; val.textContent = conf + '%'; });
+  confBox.appendChild(val); confBox.appendChild(rg);
+  r.appendChild(confBox);
+  r.appendChild(nb);
+}
+
+DTYM.run({
+  n: 5,
+  i18n: {
+    ar: {
+      'intro.title': 'لماذا نثق بإجاباتنا حتى عندما نكون مخطئين؟',
+      'intro.text': 'ستة أسئلة قصيرة. بعد كل إجابة، قل لنا: كم أنت متأكد؟ الأسئلة ليست صعبة… وهنا المشكلة.',
+      'conf': 'كم أنت متأكد من إجابتك؟',
+      'q1': 'مضرب وكرة سعرهما معاً 1.10 دولار. المضرب أغلى من الكرة بدولار واحد. كم سعر الكرة؟',
+      'q1a': '10 سنتات', 'q1b': '5 سنتات', 'q1c': '1 دولار', 'q1d': '15 سنتاً',
+      'q2': 'خمس آلات تصنع خمس قطع في خمس دقائق. كم دقيقة تحتاج 100 آلة لتصنع 100 قطعة؟',
+      'q2a': '100 دقيقة', 'q2b': '5 دقائق', 'q2c': '20 دقيقة', 'q2d': 'دقيقة واحدة',
+      'q3': 'في بحيرة رقعة من أوراق الزنبق، تتضاعف مساحتها كل يوم. إذا غطّت البحيرة كاملة في 48 يوماً، فمتى غطّت نصفها؟',
+      'q3a': 'اليوم 24', 'q3b': 'اليوم 47', 'q3c': 'اليوم 12', 'q3d': 'اليوم 36',
+      'q4': 'أي مدينة تقع أبعد إلى الشمال؟', 'q4a': 'روما', 'q4b': 'نيويورك',
+      'q5': 'كم شهراً في السنة فيه 28 يوماً؟', 'q5a': 'شهر واحد', 'q5b': '12 شهراً', 'q5c': 'شهران',
+      'q6': 'أيهما أكبر مساحة؟', 'q6a': 'غرينلاند', 'q6b': 'أفريقيا', 'q6c': 'متقاربتان',
+      'rv.title': 'ثقتك مقابل الحقيقة',
+      'rv.conf': 'متوسط ثقتك', 'rv.acc': 'إجاباتك الصحيحة',
+      'rv.over': 'كنت أكثر ثقة مما يجب بـ {x} نقطة. شعور «أنا متأكد» لم يكن مقياساً جيداً للصواب.',
+      'rv.cal': 'ثقتك كانت قريبة من دقتك. هذا نادر جداً، ومعظم الناس يبالغون.',
+      'rv.under': 'كنت أقل ثقة من مستواك الحقيقي. عقلك يقلّل من قدرك.',
+      'rv.wrong': 'أخطأت هنا بثقة {x}%. الإجابة الصحيحة: {y}',
+      'w1': 'الكرة 5 سنتات والمضرب 1.05. الإجابة السريعة (10 سنتات) تجعل المضرب أغلى بـ 90 سنتاً فقط.',
+      'w2': 'كل آلة تصنع قطعة في 5 دقائق، إذن 100 آلة تصنع 100 قطعة في 5 دقائق.',
+      'w3': 'إذا كانت تتضاعف يومياً، فقبل اليوم الأخير بيوم كانت تغطي النصف.',
+      'w4': 'روما على خط عرض 41.9 تقريباً، ونيويورك على 40.7. روما أبعد شمالاً.',
+      'w5': 'كل الأشهر فيها 28 يوماً، وبعضها فيه أكثر.',
+      'w6': 'أفريقيا أكبر من غرينلاند بنحو 14 مرة. الخرائط المعتادة تكبّر المناطق القريبة من القطبين.',
+      'ex.a.t': 'العقل السريع يجيب أولاً', 'ex.a.b': 'لديك طريقتان في التفكير: سريعة وتلقائية، وبطيئة ومتأنية. الأسئلة الثلاثة الأولى صُمّمت لتجعل الإجابة السريعة تقفز إلى ذهنك وهي خاطئة. والإجابة السريعة تأتي ومعها شعور قوي بالثقة.',
+      'ex.b.t': 'الثقة شعور، لا دليل', 'ex.b.b': 'الإحساس بأنك «متأكد» يأتي من سهولة وصول الإجابة إلى ذهنك، لا من صحتها. لهذا يبدو بعض الناس واثقين جداً وهم مخطئون، ولهذا يصعب عليهم أن يتراجعوا.',
+      'ex.y': 'دقتك: {a}%. ثقتك: {b}%.',
+      'who': 'عام 2005 صمّم شين فريدريك «اختبار التفكير التأمّلي» بثلاثة أسئلة فقط، منها سؤال المضرب والكرة. أكثر من نصف طلاب جامعات مثل هارفارد وبرنستون أخطؤوا فيه. وعام 1999 وجد ديفيد دانينغ وجاستن كروغر أن الأقل مهارة في مجال ما هم غالباً الأكثر ثقة فيه.',
+      'ex.sum': 'أخطر الأخطاء ليست تلك التي تشك فيها، بل تلك التي أنت متأكد منها.',
+      'end.title': 'أن تكون متأكداً لا يعني أنك على حق.',
+      'end.over': 'كانت ثقتك أعلى من دقتك. والآن تعرف أن الشعور بالتأكد قد يكذب.',
+      'end.ok': 'ثقتك كانت متوازنة هذه المرة. لكن هل هي كذلك في كل قراراتك؟',
+      'end.q': 'ما الشيء الذي أنت متأكد منه 100%… ولم تتحقق منه أبداً؟'
+    },
+    ku: {
+      'intro.title': 'بۆچی ئەم باوەریێ ب بەرسڤێن خۆ دکەین هەتا دەمێ خەلەت ژی دبین؟',
+      'intro.text': 'شەش پسیارێن کورت. پشتی هەر بەرسڤەکێ، بێژە مە: تو چەند پشتڕاستی؟ پسیار نە ب زەحمەتن… و ئاریشە ئەڤەیە.',
+      'conf': 'تو چەند ژ بەرسڤا خۆ پشتڕاستی؟',
+      'q1': 'دارەکێ یاریێ و تۆپەک پێکڤە ب 1.10 دۆلاران. دار ب دۆلارەکێ ژ تۆپێ گرانترە. بهایێ تۆپێ چەندە؟',
+      'q1a': '10 سەنت', 'q1b': '5 سەنت', 'q1c': '1 دۆلار', 'q1d': '15 سەنت',
+      'q2': 'پێنج ئامیر د پێنج خولەکان دا پێنج پارچان دروست دکەن. 100 ئامیر د چەند خولەکان دا 100 پارچان دروست دکەن؟',
+      'q2a': '100 خولەک', 'q2b': '5 خولەک', 'q2c': '20 خولەک', 'q2d': 'ئێک خولەک',
+      'q3': 'د دەریاچەکێ دا پەڵەیەکا بەلگێن سۆسنێ هەیە، هەر ڕۆژ دوو قات دبیت. ئەگەر د 48 ڕۆژان دا هەمی دەریاچە داپۆشیت، کەنگی نیڤا وێ داپۆشی؟',
+      'q3a': 'ڕۆژا 24', 'q3b': 'ڕۆژا 47', 'q3c': 'ڕۆژا 12', 'q3d': 'ڕۆژا 36',
+      'q4': 'کیژ باژێر پتر ل باکوورە؟', 'q4a': 'ڕۆما', 'q4b': 'نیویۆرک',
+      'q5': 'د سالێ دا چەند هەیڤ 28 ڕۆژ تێدا هەنە؟', 'q5a': 'هەیڤەک', 'q5b': '12 هەیڤ', 'q5c': 'دوو هەیڤ',
+      'q6': 'کیژ ب ڕووبەر مەزنترە؟', 'q6a': 'گرینلاند', 'q6b': 'ئەفریقیا', 'q6c': 'نێزیکی ئێکن',
+      'rv.title': 'باوەریا تە بەرانبەر ڕاستییێ',
+      'rv.conf': 'تێکڕایێ باوەریا تە', 'rv.acc': 'بەرسڤێن تە یێن ڕاست',
+      'rv.over': 'تو {x} خالان پتر ژ پێدڤی پشتڕاست بووی. هەستا «ئەز پشتڕاستم» پێڤەرەکا باش بۆ ڕاستییێ نەبوو.',
+      'rv.cal': 'باوەریا تە نێزیکی دروستیا تە بوو. ئەڤە گەلەک کێمە، و پترییا خەلکی زێدەگاڤیێ دکەن.',
+      'rv.under': 'تو کێمتر ژ ئاستێ خۆ یێ ڕاستەقینە پشتڕاست بووی. مێشکێ تە نرخێ تە کێم دکەت.',
+      'rv.wrong': 'تە ل ڤێرە ب باوەریا {x}% خەلەت کر. بەرسڤا ڕاست: {y}',
+      'w1': 'تۆپ 5 سەنتە و دار 1.05. بەرسڤا بلەز (10 سەنت) دار تنێ 90 سەنتان گرانتر دکەت.',
+      'w2': 'هەر ئامیرەک د 5 خولەکان دا پارچەیەکێ دروست دکەت، کەواتە 100 ئامیر د 5 خولەکان دا 100 پارچان دروست دکەن.',
+      'w3': 'ئەگەر هەر ڕۆژ دوو قات ببیت، ڕۆژەک بەری ڕۆژا دویماهیێ نیڤ داپۆشیبوو.',
+      'w4': 'ڕۆما نێزیکی ل سەر هێلا پانیێ 41.9 یە، و نیویۆرک ل سەر 40.7. ڕۆما پتر ل باکوورە.',
+      'w5': 'هەمی هەیڤان 28 ڕۆژ تێدا هەنە، و هندەکان پتر.',
+      'w6': 'ئەفریقیا نێزیکی 14 جاران ژ گرینلاندێ مەزنترە. نەخشەیێن ئاسایی دەڤەرێن نێزیکی جەمسەران مەزنتر نیشان ددەن.',
+      'ex.a.t': 'مێشکێ بلەز پێشی بەرسڤێ ددەت', 'ex.a.b': 'تە دوو ڕێکێن هزرکرنێ هەنە: یا بلەز و خۆکار، و یا هێدی و ب هزر. سێ پسیارێن ئێکێ هاتینە دروستکرن دا بەرسڤا بلەز بێتە د هزرا تە دا و خەلەت بیت. و بەرسڤا بلەز دگەل هەستەکا ب هێز یا باوەریێ دهێت.',
+      'ex.b.t': 'باوەری هەستە، نە بەلگە', 'ex.b.b': 'هەستا کو تو «پشتڕاستی» ژ ساناهیا گەهشتنا بەرسڤێ بۆ هزرا تە دهێت، نە ژ ڕاستیا وێ. لەوا هندەک کەس گەلەک پشتڕاست دیار دبن و خەلەتن، و لەوا زەحمەتە بۆ وان پاشڤە بچن.',
+      'ex.y': 'دروستیا تە: {a}%. باوەریا تە: {b}%.',
+      'who': 'ل سالا 2005 شەین فرێدریک «تاقیکرنا هزرکرنا ڕامانی» ب تنێ سێ پسیاران دروست کر، ئێک ژ وان پسیارا دار و تۆپێ بوو. پتر ژ نیڤا قوتابیێن زانکۆیێن وەکی هارڤارد و پرینستۆن تێدا خەلەت کرن. و ل سالا 1999 دەیڤد داننگ و جاستن کروگەر دیتن کو کەسێن کێمتر شارەزا د بوارەکی دا ب گشتی پتر پشتڕاستن.',
+      'ex.sum': 'مەترسیدارترین خەلەتی ئەو نینن یێن تو گومانێ ژێ دکەی، بەلکو ئەون یێن تو ژێ پشتڕاستی.',
+      'end.title': 'پشتڕاستبوون نە ب واتا هندێیە کو تو ل سەر ڕاستییێ.',
+      'end.over': 'باوەریا تە ژ دروستیا تە بلندتر بوو. و نوکە تو دزانی کو هەستا پشتڕاستبوونێ دشێت درەوان بکەت.',
+      'end.ok': 'ڤێ جارێ باوەریا تە هەڤسەنگ بوو. بەلێ ئەرێ د هەمی بڕیارێن تە دا وەسایە؟',
+      'end.q': 'تو ژ چ تشتی 100% پشتڕاستی… و قەت تە ژێ پشتڕاست نەکرییە؟'
+    },
+    en: {
+      'intro.title': 'WHY DO WE TRUST OUR ANSWERS EVEN WHEN WE ARE WRONG?',
+      'intro.text': 'Six short questions. After each answer, tell us how sure you are. The questions aren’t hard… and that is the problem.',
+      'conf': 'How sure are you of your answer?',
+      'q1': 'A bat and a ball cost $1.10 together. The bat costs $1 more than the ball. How much does the ball cost?',
+      'q1a': '10 cents', 'q1b': '5 cents', 'q1c': '$1', 'q1d': '15 cents',
+      'q2': 'Five machines make five widgets in five minutes. How long would 100 machines take to make 100 widgets?',
+      'q2a': '100 minutes', 'q2b': '5 minutes', 'q2c': '20 minutes', 'q2d': '1 minute',
+      'q3': 'In a lake there is a patch of lily pads that doubles in size every day. If it covers the whole lake in 48 days, when did it cover half the lake?',
+      'q3a': 'Day 24', 'q3b': 'Day 47', 'q3c': 'Day 12', 'q3d': 'Day 36',
+      'q4': 'Which city is further north?', 'q4a': 'Rome', 'q4b': 'New York',
+      'q5': 'How many months of the year have 28 days?', 'q5a': 'One', 'q5b': 'Twelve', 'q5c': 'Two',
+      'q6': 'Which is larger in area?', 'q6a': 'Greenland', 'q6b': 'Africa', 'q6c': 'About the same',
+      'rv.title': 'YOUR CONFIDENCE VS. THE TRUTH',
+      'rv.conf': 'your average confidence', 'rv.acc': 'your correct answers',
+      'rv.over': 'You were {x} points more confident than you should have been. The feeling “I’m sure” was not a good measure of being right.',
+      'rv.cal': 'Your confidence matched your accuracy. That is very rare — most people overestimate.',
+      'rv.under': 'You were less confident than your real level. Your mind undersells you.',
+      'rv.wrong': 'You got this wrong with {x}% confidence. The right answer: {y}',
+      'w1': 'The ball is 5 cents and the bat $1.05. The quick answer (10 cents) makes the bat only 90 cents more.',
+      'w2': 'Each machine makes one widget in 5 minutes, so 100 machines make 100 widgets in 5 minutes.',
+      'w3': 'If it doubles every day, it covered half the day before the last.',
+      'w4': 'Rome is at about 41.9° latitude and New York at 40.7°. Rome is further north.',
+      'w5': 'Every month has 28 days; some have more.',
+      'w6': 'Africa is about 14 times larger than Greenland. Common maps enlarge areas near the poles.',
+      'ex.a.t': 'THE FAST MIND ANSWERS FIRST', 'ex.a.b': 'You have two ways of thinking: fast and automatic, and slow and deliberate. The first three questions were designed so the fast answer jumps into your head — and it is wrong. And the fast answer arrives with a strong feeling of confidence.',
+      'ex.b.t': 'CONFIDENCE IS A FEELING, NOT EVIDENCE', 'ex.b.b': 'The feeling of being “sure” comes from how easily an answer comes to mind, not from whether it is right. That is why some people seem very confident while being wrong — and why it is so hard for them to back down.',
+      'ex.y': 'Your accuracy: {a}%. Your confidence: {b}%.',
+      'who': 'In 2005, Shane Frederick designed the Cognitive Reflection Test with only three questions, including the bat and ball. More than half of students at universities like Harvard and Princeton got it wrong. And in 1999, David Dunning and Justin Kruger found that the least skilled in an area are often the most confident in it.',
+      'ex.sum': 'The most dangerous mistakes are not the ones you doubt — they are the ones you are sure of.',
+      'end.title': 'BEING SURE DOES NOT MEAN BEING RIGHT.',
+      'end.over': 'Your confidence was higher than your accuracy. Now you know the feeling of certainty can lie.',
+      'end.ok': 'Your confidence was balanced this time. But is it like that in all your decisions?',
+      'end.q': 'What are you 100% sure of… and have never actually checked?'
+    }
+  },
+  steps: [function (c) { ask(c, 0); }],
+  reveal: [
+    function (c) {
+      var ok = ans.filter(function (a) { return a.ok; }).length;
+      var acc = Math.round(ok / ans.length * 100);
+      var conf = Math.round(ans.reduce(function (s, a) { return s + a.conf; }, 0) / ans.length);
+      c.S.acc = acc; c.S.conf = conf; c.S.gap = conf - acc;
+      var r = c.screen(false);
+      r.appendChild(c.kicker('reveal.kicker'));
+      r.appendChild(c.title('rv.title'));
+      r.appendChild(c.h('div', { 'class': 'stats' }, c.stat(conf + '%', 'rv.conf', null, true), c.stat(acc + '%', 'rv.acc')));
+      r.appendChild(c.T('p', c.S.gap > 10 ? 'rv.over' : (c.S.gap < -10 ? 'rv.under' : 'rv.cal'), { x: c.S.gap }, 'truth'));
+      ans.forEach(function (a, i) {
+        if (a.ok) { return; }
+        r.appendChild(c.h('div', { 'class': 'card' }, c.T('h3', a.q.id, null, 'display'), c.T('p', 'rv.wrong', { x: a.conf, y: { k: a.q.ok } }, 'you'), c.T('p', 'w' + (Q.indexOf(a.q) + 1))));
+      });
+      r.appendChild(c.btn('to.explain', c.next));
+    }
+  ],
+  explain: function (c) {
+    return [{ t: 'ex.a.t', b: 'ex.a.b' }, { t: 'ex.b.t', b: 'ex.b.b', you: 'ex.y', vars: { a: c.S.acc, b: c.S.conf } }];
+  },
+  who: 'who',
+  end: function (c) { return { k: c.S.gap > 10 ? 'end.over' : 'end.ok' }; }
+});
+})();
+
+</script>
+</body>
+</html>

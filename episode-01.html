@@ -177,6 +177,7 @@ html[dir="rtl"] .tbar i { transform-origin: right; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 </style>
+<link rel="stylesheet" href="assets/ep.css">
 </head>
 
 <body>
@@ -343,16 +344,25 @@ html[dir="rtl"] .tbar i { transform-origin: right; }
       <p class="lead" id="end-text"></p>
       <div class="rule" aria-hidden="true"></div>
       <p class="end-q" data-i18n="end.q">q</p>
-      <div class="end-actions">
-        <button class="btn" type="button" id="restart" data-i18n="end.restart">أعد التجربة</button>
-        <a class="btn-ghost" href="index.html" style="margin-top:32px" data-i18n="end.home">العودة إلى الرئيسية</a>
+      <div class="frag" id="frag1">
+        <div class="frag-glyph" aria-hidden="true">N</div>
+        <strong id="frag1-got"></strong>
+        <div id="frag1-row"></div>
+        <p data-i18n="frag.hint">كل حلقة تخفي شظية من رمز.</p>
       </div>
+      <div class="end-actions">
+        <a class="btn" href="episode-02.html" data-i18n="end.next">الحلقة التالية: الذاكرة الكاذبة</a>
+        <button class="btn-ghost" style="margin-top:32px" type="button" id="restart" data-i18n="end.restart">أعد التجربة</button>
+        <a class="btn-ghost" href="index.html#episodes" style="margin-top:32px" data-i18n="end.home">العودة إلى الرئيسية</a>
+      </div>
+      <p class="sig"><span data-i18n="sig">صُمّمت هذه الحلقة لتخدع عقلك — </span><b lang="en">MATINMHE</b></p>
     </div>
   </section>
 </main>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="assets/ep.js"></script>
 <script>
 (function () {
   'use strict';
@@ -370,7 +380,11 @@ html[dir="rtl"] .tbar i { transform-origin: right; }
       'back.aria': 'العودة إلى الصفحة الرئيسية',
       'lang.group': 'اللغة',
       'toast.lang': 'تم تغيير اللغة إلى العربية',
-      'intro.kicker': 'الحلقة 01 من 10',
+      'intro.kicker': 'الحلقة 01 من 10 · العمى غير المرئي',
+      'end.next': 'الحلقة التالية: الذاكرة الكاذبة',
+      'frag.got': 'وجدتَ الشظية {k} من 10',
+      'frag.hint': 'كل حلقة تخفي شظية من رمز. اجمع الشظايا العشر لتعرف من يقف خلف هذه التجربة.',
+      'sig': 'صُمّمت هذه الحلقة لتخدع عقلك — ',
       'intro.title': 'هل ترى الحقيقة أم ما يريد عقلك أن تراه؟',
       'intro.text': 'ثلاث تجارب قصيرة على شاشتك. لا أسئلة صعبة، فقط انظر ثم اختر ما تراه.',
       'intro.note': 'تجربة توعوية وترفيهية، وليست اختباراً علمياً ولا تشخيصاً نفسياً.',
@@ -450,7 +464,11 @@ html[dir="rtl"] .tbar i { transform-origin: right; }
       'back.aria': 'بزڤڕە بۆ لاپەڕێ سەرەکی',
       'lang.group': 'زمان',
       'toast.lang': 'زمان هاتە گوهۆڕین بۆ بادینی',
-      'intro.kicker': 'بەشا 01 ژ 10',
+      'intro.kicker': 'بەشا 01 ژ 10 · کۆرەیا نەدیار',
+      'end.next': 'بەشا پاشتر: بیرهاتنا درەو',
+      'frag.got': 'تە پارچە {k} ژ 10 دیت',
+      'frag.hint': 'هەر بەشەک پارچەیەکا کۆدەکێ ڤەدشێریت. هەر دەه پارچان کۆم بکە دا بزانی کێ ل پشت ڤێ ئەزموونێیە.',
+      'sig': 'ئەڤ بەشە هاتییە دروستکرن دا مێشکێ تە بخاپینیت — ',
       'intro.title': 'تو یا دبینی راستییە یان ئەوا مێشکێ تە دڤێت تو ببینی؟', // REVIEW
       'intro.text': 'سێ ئەزموونێن کورت ل سەر شاشا تە. پرسیارێن زەحمەت نینن، تنێ ببینە و پاشی ئەوێ هەلبژێرە یا تو دبینی.',
       'intro.note': 'ئەڤە ئەزموونەکا ڤێرکرنێ و ڕابواردنێیە، نە تاقیکرنەکا زانستییە و نە دەستنیشانکرنەکا دەروونییە.', // REVIEW
@@ -530,7 +548,11 @@ html[dir="rtl"] .tbar i { transform-origin: right; }
       'back.aria': 'Back to the home page',
       'lang.group': 'Language',
       'toast.lang': 'Language changed to English',
-      'intro.kicker': 'EPISODE 01 OF 10',
+      'intro.kicker': 'EPISODE 01 OF 10 · INVISIBLE BLINDNESS',
+      'end.next': 'NEXT EPISODE: FALSE MEMORY',
+      'frag.got': 'YOU FOUND FRAGMENT {k} OF 10',
+      'frag.hint': 'Every episode hides one fragment of a code. Collect all ten to find out who is behind this experiment.',
+      'sig': 'This episode was built to fool your mind — ',
       'intro.title': 'DO YOU SEE THE TRUTH, OR WHAT YOUR MIND WANTS YOU TO SEE?',
       'intro.text': 'Three short experiments on your screen. No hard questions. Just look, then choose what you see.',
       'intro.note': 'An educational and entertaining experience. It is not a scientific test or a psychological diagnosis.',
@@ -680,6 +702,11 @@ html[dir="rtl"] .tbar i { transform-origin: right; }
     $('ex-b-you').textContent = a.b ? t('ex.b.' + a.b) : '';
     $('ex-c-you').textContent = a.c.saw ? t('ex.c.' + a.c.saw) : '';
     var f = fooledCount();
+    if (S.stage === 'end' && window.DTYM) {
+      var fr = DTYM.award(1);
+      $('frag1-got').textContent = fmt(t('frag.got'), { k: fr.length });
+      $('frag1-row').innerHTML = ''; $('frag1-row').appendChild(DTYM.codeRow(fr));
+    }
     $('end-text').textContent = f === 0 ? t('end.t0') : (f === 3 ? t('end.t3') : fmt(t('end.tn'), { n: f }));
   }
 
@@ -833,7 +860,7 @@ html[dir="rtl"] .tbar i { transform-origin: right; }
   $('rv-next').addEventListener('click', function () {
     if (S.rv < 2) { revealGo(S.rv + 1); } else { showStage('explain'); }
   });
-  $('ex-next').addEventListener('click', function () { showStage('end'); });
+  $('ex-next').addEventListener('click', function () { showStage('end'); repaint(); });
 
   /* ---------- restart ---------- */
   $('restart').addEventListener('click', function () {

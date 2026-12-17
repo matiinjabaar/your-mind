@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050505">
+<meta name="color-scheme" content="dark">
+<title>الحلقة 06 — فخ الانتباه — DON’T TRUST YOUR MIND</title>
+<meta name="description" content="كيف يجعلك شيء واحد لا ترى أشياء واضحة؟">
+<script>
+(function () {
+  var root = document.documentElement, lang = 'ar', s = null;
+  try { s = localStorage.getItem('dtym-lang'); } catch (e) {}
+  if (s === 'ar' || s === 'ku' || s === 'en') { lang = s; }
+  root.lang = lang; root.dir = lang === 'en' ? 'ltr' : 'rtl'; root.className += ' js';
+})();
+</script>
+<link rel="stylesheet" href="assets/ep.css">
+</head>
+<body>
+<noscript><p style="padding:40px;text-align:center">هذه الحلقة تحتاج JavaScript.</p></noscript>
+<script src="assets/ep.js"></script>
+<script>
+/* EPISODE 06 — THE ATTENTION TRAP */
+(function () {
+var COLS = ['#F5F5F5', '#858585', '#B51224', '#3b6fd4', '#d4a017'];
+var items = [], target = -1, cbTime = null, cbFound = false;
+(function gen() {
+  for (var i = 0; i < 25; i++) {
+    var col = i % 5, row = Math.floor(i / 5);
+    items.push({ x: 40 + col * 80 + (Math.random() * 16 - 8), y: 40 + row * 80 + (Math.random() * 16 - 8), s: Math.random() < .5 ? 'c' : 'r', c: COLS[Math.floor(Math.random() * 5)], z: 18 + Math.random() * 8 });
+  }
+  target = 6 + Math.floor(Math.random() * 13);
+})();
+function svg(changed, mark) {
+  var s = '<svg viewBox="0 0 400 400">';
+  items.forEach(function (it, i) {
+    var c = it.c;
+    if (changed && i === target) { c = COLS[(COLS.indexOf(it.c) + 2) % 5]; }
+    var a = ' data-hit="' + i + '" fill="' + c + '" style="cursor:pointer"';
+    s += it.s === 'c' ? '<circle cx="' + it.x + '" cy="' + it.y + '" r="' + it.z + '"' + a + '/>' : '<rect x="' + (it.x - it.z) + '" y="' + (it.y - it.z) + '" width="' + it.z * 2 + '" height="' + it.z * 2 + '"' + a + '/>';
+    if (mark && i === target) { s += '<circle cx="' + it.x + '" cy="' + it.y + '" r="' + (it.z + 12) + '" fill="none" stroke="#F5F5F5" stroke-width="2" stroke-dasharray="4 4"/>'; }
+  });
+  return s + '</svg>';
+}
+
+var SCOL = ['red', 'blue', 'green', 'yellow'];
+var HEX = { red: '#e0283c', blue: '#3b7bff', green: '#2fb35a', yellow: '#f2c21b' };
+var strials = [], sres = [];
+(function () {
+  for (var i = 0; i < 12; i++) {
+    var ink = SCOL[i % 4], word = (i % 3 === 0) ? ink : SCOL[(SCOL.indexOf(ink) + 1 + (i % 3)) % 4];
+    strials.push({ ink: ink, word: word });
+  }
+  for (var j = strials.length - 1; j > 0; j--) { var k = Math.floor(Math.random() * (j + 1)); var x = strials[j]; strials[j] = strials[k]; strials[k] = x; }
+})();
+
+function stroop(c, k) {
+  var tr = strials[k];
+  var r = c.screen(false);
+  r.appendChild(c.h('p', { 'class': 'qnum', text: (k + 1) + ' / ' + strials.length }));
+  r.appendChild(c.title('st.q'));
+  var w = c.T('div', 'c.' + tr.word, null, 'stroop'); w.style.color = HEX[tr.ink]; r.appendChild(w);
+  var t0 = performance.now();
+  var box = c.h('div', { 'class': 'colors' });
+  SCOL.forEach(function (col) {
+    box.appendChild(c.h('button', { type: 'button', t: 'c.' + col, on: function () {
+      sres.push({ cong: tr.ink === tr.word, ms: performance.now() - t0, ok: col === tr.ink });
+      if (k + 1 < strials.length) { stroop(c, k + 1); } else { c.next(); }
+    } }));
+  });
+  r.appendChild(box);
+}
+
+DTYM.run({
+  n: 6,
+  i18n: {
+    ar: {
+      'intro.title': 'كيف يمكن لشيء واحد أن يجعلك لا ترى أشياء أخرى واضحة؟',
+      'intro.text': 'تجربتان عن الانتباه. الأولى: ابحث عن التغيير. الثانية: أجب بسرعة. لن تحتاج إلا عينيك.',
+      'cb.title': 'شيء واحد يتغيّر', 'cb.hint': 'الصورة ستومض. شكل واحد فقط يتغير لونه في كل ومضة. اضغط عليه حين تجده.',
+      'cb.go': 'ابدأ البحث', 'cb.give': 'استسلمت', 'cb.time': '{s} ثانية',
+      'cb.miss': 'ليس هذا. استمر في البحث.',
+      'st.intro.t': 'الآن: لا تقرأ', 'st.intro.b': 'ستظهر كلمات ملوّنة. اضغط على لون الحبر، وليس على الكلمة المكتوبة. أسرع ما يمكن.',
+      'st.q': 'ما لون الحبر؟',
+      'c.red': 'أحمر', 'c.blue': 'أزرق', 'c.green': 'أخضر', 'c.yellow': 'أصفر',
+      'rv1.title': 'التغيير كان أمامك طوال الوقت', 'rv1.found': 'وجدته بعد {s} ثانية. وكان يتغير أمامك أكثر من مرة كل ثانية.',
+      'rv1.lost': 'لم تجده. وكان يتغير أمامك أكثر من مرة كل ثانية.',
+      'rv1.side': 'هذه هي الصورتان جنباً إلى جنب:',
+      'rv2.title': 'عقلك قرأ رغماً عنك', 'rv2.text': 'متوسط وقت إجابتك:',
+      'rv2.cong': 'حين تطابقت الكلمة مع اللون: {x} ملّي ثانية', 'rv2.inc': 'حين اختلفت الكلمة عن اللون: {x} ملّي ثانية',
+      'rv2.err': 'أخطأت {n} مرات حين اختلفت الكلمة عن اللون.',
+      'rv2.slow': 'كنت أبطأ بـ {x}% حين تعارضت الكلمة مع اللون. طلبنا منك ألا تقرأ… ولم تستطع.',
+      'rv2.fast': 'لم تتأثر كثيراً هذه المرة. لكن جرّبها مرة أخرى وأنت متعب.',
+      'ex.a.t': 'العمى عن التغيير', 'ex.a.b': 'عقلك لا يلتقط كل ما تراه عيناك. هو يلتقط «الفكرة العامة» فقط ويفترض أن الباقي ثابت. الومضة الرمادية تمحو الإشارة التي كان يمكن أن تنبّهك، فيصبح التغيير غير مرئي، حتى وأنت تبحث عنه.',
+      'ex.b.t': 'القراءة أقوى من إرادتك', 'ex.b.b': 'القراءة صارت عملية تلقائية في دماغك. حين تطلب منه أن يتجاهل الكلمة، يبدأ صراع بين ما يفعله تلقائياً وما تطلبه منه أنت. هذا الصراع يكلّفك وقتاً وأخطاء.',
+      'ex.y.a': 'استغرقت {s} ثانية لترى شيئاً كان أمامك.', 'ex.y.a2': 'لم تجد التغيير قبل أن تستسلم.',
+      'who': 'عام 1997 ابتكر رونالد رنسنك وزملاؤه تجربة «الومضة» التي جرّبتها الآن، وأظهر أن الناس قد يحتاجون عشرات الثواني لرؤية تغيير ضخم. أما تجربة الألوان فنشرها جون ريدلي ستروب عام 1935، وما زالت من أكثر التجارب تكراراً في تاريخ علم النفس.',
+      'ex.sum': 'انتباهك محدود. ما تركز عليه يحدد ما تراه، وما لا تراه قد يكون أهم بكثير.',
+      'end.title': 'أنت لا ترى العالم. أنت ترى ما ينتبه إليه عقلك.',
+      'end.slow': 'رأيت كيف يمكن لشيء صغير أن يختفي أمامك، وكيف يقرأ عقلك رغماً عنك.',
+      'end.ok': 'انتباهك كان حاداً اليوم. لكن ماذا يفوتك حين تنظر إلى هاتفك؟',
+      'end.q': 'ما الشيء المهم في حياتك الذي لا تراه… لأن انتباهك مشغول بشيء آخر؟'
+    },
+    ku: {
+      'intro.title': 'چاوا تشتەک دشێت وە ل تە بکەت تشتێن دی یێن ئاشکەرا نەبینی؟',
+      'intro.text': 'دوو ئەزموون ل سەر بەرچاڤگرتنێ. یا ئێکێ: ل گوهۆڕینێ بگەڕێ. یا دووێ: ب لەز بەرسڤێ بدە. تنێ پێدڤی ب چاڤێن خۆ دبی.',
+      'cb.title': 'تشتەک دگوهۆڕیت', 'cb.hint': 'وێنە دێ ڤەدەت و دمریت. تنێ شێوەیەک ڕەنگێ خۆ د هەر ڤەدانەکێ دا دگوهۆڕیت. دەمێ تە دیت کلیکێ ل سەر بکە.',
+      'cb.go': 'دەست ب گەڕیانێ بکە', 'cb.give': 'من دەست بەردا', 'cb.time': '{s} چرکە',
+      'cb.miss': 'نە ئەڤە. بەردەوام بە.',
+      'st.intro.t': 'نوکە: نەخوینە', 'st.intro.b': 'پەیڤێن ڕەنگین دێ دیار بن. ل سەر ڕەنگێ مەرەکەبێ کلیک بکە، نە ل سەر پەیڤا نڤیسی. ب لەزترین شێوە.',
+      'st.q': 'ڕەنگێ مەرەکەبێ چیە؟',
+      'c.red': 'سۆر', 'c.blue': 'شین', 'c.green': 'کەسک', 'c.yellow': 'زەر',
+      'rv1.title': 'گوهۆڕین هەمی دەم ل بەر چاڤێن تە بوو', 'rv1.found': 'تە پشتی {s} چرکەیان دیت. و د هەر چرکەیەکێ دا پتر ژ جارەکێ ل بەر چاڤێن تە دگوهۆڕی.',
+      'rv1.lost': 'تە نەدیت. و د هەر چرکەیەکێ دا پتر ژ جارەکێ ل بەر چاڤێن تە دگوهۆڕی.',
+      'rv1.side': 'ئەڤە هەردوو وێنەنە ل تەنیشت ئێک:',
+      'rv2.title': 'مێشکێ تە بێ دلێ تە خواند', 'rv2.text': 'تێکڕایێ دەمێ بەرسڤێن تە:',
+      'rv2.cong': 'دەمێ پەیڤ و ڕەنگ وەک ئێک بوون: {x} میلی چرکە', 'rv2.inc': 'دەمێ پەیڤ و ڕەنگ جودا بوون: {x} میلی چرکە',
+      'rv2.err': 'تە {n} جاران خەلەت کر دەمێ پەیڤ ژ ڕەنگی جودا بوو.',
+      'rv2.slow': 'تو {x}% هێدیتر بووی دەمێ پەیڤ و ڕەنگ دژی ئێک بوون. مە ژ تە خواست نەخوینی… و تە نەشیا.',
+      'rv2.fast': 'ڤێ جارێ گەلەک کار ل تە نەکر. بەلێ دەمێ وەستیای دووبارە تاقی بکە.',
+      'ex.a.t': 'کۆرەیا گوهۆڕینێ', 'ex.a.b': 'مێشکێ تە هەمی تشتێن چاڤێن تە دبینن ناگریت. تنێ «بیرۆکا گشتی» دگریت و هزر دکەت یێن مایی وەک خۆنە. ڤەدانا ڕساسی ئەو نیشانا دشیا تە ئاگەهدار بکەت ژێ دبەت، و گوهۆڕین نەدیار دبیت، هەتا دەمێ تو ل دویڤ دگەڕێی.',
+      'ex.b.t': 'خواندن ژ ڤیانا تە ب هێزترە', 'ex.b.b': 'خواندن د مێشکێ تە دا بوویە کارەکێ خۆکار. دەمێ تو ژێ دخوازی پەیڤێ پشتگوهـ بهاڤێژیت، شەڕەک دەست پێ دکەت د ناڤبەرا ئەوا ب خۆکاری دکەت و ئەوا تو ژێ دخوازی. ئەڤ شەڕە دەم و خەلەتییان ل سەر تە دئینیت.',
+      'ex.y.a': 'تە {s} چرکە پێدڤی بوو دا تشتەکێ ل بەر چاڤێن تە ببینی.', 'ex.y.a2': 'تە گوهۆڕین نەدیت بەری دەست بەرددەی.',
+      'who': 'ل سالا 1997 ڕۆنالد ڕێنسینک و هەڤالێن وی ئەزموونا «ڤەدانێ» دروست کر یا تە نوکە کری، و دیار کر کو خەلک دبیت پێدڤی ب دەهان چرکەیان ببن دا گوهۆڕینەکا مەزن ببینن. ئەزموونا ڕەنگان ژی جۆن ڕیدلی ستروپ ل سالا 1935 بەلاڤ کر، و هێشتا ئێک ژ دووبارەترین ئەزموونێن مێژوویا دەروونناسیێیە.',
+      'ex.sum': 'بەرچاڤگرتنا تە سنووردارە. ئەوا تو ل سەر کۆم دبی دیار دکەت کا تو چ دبینی، و ئەوا تو نابینی بەلکی گەلەک گرنگتر بیت.',
+      'end.title': 'تو جیهانێ نابینی. تو ئەوێ دبینی یا مێشکێ تە ئاگەهـ لێ.',
+      'end.slow': 'تە دیت چاوا تشتەکێ بچووک دشێت ل بەر چاڤێن تە ون ببیت، و چاوا مێشکێ تە بێ دلێ تە دخوینیت.',
+      'end.ok': 'ئەڤرۆ بەرچاڤگرتنا تە تیژ بوو. بەلێ دەمێ تو سەیرێ مۆبایلا خۆ دکەی چ ژ تە دچیت؟',
+      'end.q': 'کیژ تشتێ گرنگ د ژیانا تە دا هەیە تو نابینی… چونکی بەرچاڤگرتنا تە ب تشتەکێ دی ڤە مژویلە؟'
+    },
+    en: {
+      'intro.title': 'HOW CAN ONE THING MAKE YOU MISS EVERYTHING ELSE?',
+      'intro.text': 'Two attention experiments. First: find the change. Second: answer fast. All you need is your eyes.',
+      'cb.title': 'ONE THING IS CHANGING', 'cb.hint': 'The image will flicker. Only one shape changes colour each time. Tap it when you find it.',
+      'cb.go': 'START SEARCHING', 'cb.give': 'I GIVE UP', 'cb.time': '{s} seconds',
+      'cb.miss': 'Not that one. Keep looking.',
+      'st.intro.t': 'NOW: DON’T READ', 'st.intro.b': 'Coloured words will appear. Tap the colour of the ink, not the word written. As fast as you can.',
+      'st.q': 'WHAT COLOUR IS THE INK?',
+      'c.red': 'RED', 'c.blue': 'BLUE', 'c.green': 'GREEN', 'c.yellow': 'YELLOW',
+      'rv1.title': 'THE CHANGE WAS IN FRONT OF YOU ALL ALONG', 'rv1.found': 'You found it after {s} seconds. It was changing in front of you more than once every second.',
+      'rv1.lost': 'You didn’t find it. It was changing in front of you more than once every second.',
+      'rv1.side': 'Here are the two images side by side:',
+      'rv2.title': 'YOUR MIND READ ANYWAY', 'rv2.text': 'Your average response time:',
+      'rv2.cong': 'When word and colour matched: {x} ms', 'rv2.inc': 'When word and colour clashed: {x} ms',
+      'rv2.err': 'You made {n} mistakes when the word clashed with the colour.',
+      'rv2.slow': 'You were {x}% slower when the word clashed with the colour. We asked you not to read… and you couldn’t.',
+      'rv2.fast': 'It barely affected you this time. Try again when you’re tired.',
+      'ex.a.t': 'CHANGE BLINDNESS', 'ex.a.b': 'Your mind doesn’t capture everything your eyes see. It grabs the “gist” and assumes the rest stays the same. The grey flash erases the signal that would have alerted you, so the change becomes invisible — even while you are looking for it.',
+      'ex.b.t': 'READING IS STRONGER THAN YOUR WILL', 'ex.b.b': 'Reading has become automatic in your brain. When you ask it to ignore the word, a conflict starts between what it does automatically and what you ask of it. That conflict costs you time and mistakes.',
+      'ex.y.a': 'It took you {s} seconds to see something right in front of you.', 'ex.y.a2': 'You didn’t find the change before giving up.',
+      'who': 'In 1997, Ronald Rensink and colleagues created the “flicker” paradigm you just tried, showing people can need dozens of seconds to see a huge change. The colour test was published by John Ridley Stroop in 1935 and is still one of the most replicated experiments in the history of psychology.',
+      'ex.sum': 'Your attention is limited. What you focus on decides what you see — and what you don’t see may matter much more.',
+      'end.title': 'YOU DON’T SEE THE WORLD. YOU SEE WHAT YOUR MIND PAYS ATTENTION TO.',
+      'end.slow': 'You saw how something can vanish in front of you, and how your mind reads against your will.',
+      'end.ok': 'Your attention was sharp today. But what do you miss while you look at your phone?',
+      'end.q': 'What important thing in your life do you not see… because your attention is busy elsewhere?'
+    }
+  },
+  steps: [
+    function (c) {
+      var r = c.screen(false);
+      r.appendChild(c.title('cb.title'));
+      r.appendChild(c.T('p', 'cb.hint', null, 'hint'));
+      var fl = c.h('div', { 'class': 'flick', html: svg(false) + '<div class="blank"></div>' });
+      var timer = c.T('p', 'cb.time', { s: 0 }, 'running');
+      var give = c.btn('cb.give', function () { cbFound = false; cbTime = null; c.next(); }, 'btn-ghost'); give.hidden = true;
+      var go = c.btn('cb.go', function () {
+        go.hidden = true; give.hidden = false;
+        var t0 = performance.now(), ph = 0;
+        var A = svg(false), B = svg(true);
+        (function tick() {
+          ph = (ph + 1) % 4;
+          if (ph === 1 || ph === 3) { fl.classList.add('off'); }
+          else { fl.classList.remove('off'); fl.firstChild.outerHTML = ph === 0 ? A : B; }
+          var s = Math.floor((performance.now() - t0) / 1000);
+          timer.setAttribute('data-v', JSON.stringify({ s: s })); timer.textContent = c.t('cb.time', { s: s });
+          c.wait(ph === 1 || ph === 3 ? 120 : 380, tick);
+        })();
+        fl.addEventListener('click', function (e) {
+          var hit = e.target.getAttribute && e.target.getAttribute('data-hit');
+          if (hit === null || hit === undefined) { return; }
+          if (+hit === target) { cbFound = true; cbTime = ((performance.now() - t0) / 1000).toFixed(1); c.next(); }
+          else { c.toast(c.t('cb.miss')); }
+        });
+      });
+      r.appendChild(fl); r.appendChild(timer); r.appendChild(go); r.appendChild(give);
+    },
+    function (c) {
+      var r = c.screen(true);
+      r.appendChild(c.title('st.intro.t'));
+      r.appendChild(c.T('p', 'st.intro.b', null, 'lead'));
+      r.appendChild(c.btn('btn.start', c.next));
+    },
+    function (c) { stroop(c, 0); }
+  ],
+  reveal: [
+    function (c) {
+      var r = c.screen(false);
+      r.appendChild(c.kicker('reveal.kicker'));
+      r.appendChild(c.title('rv1.title'));
+      r.appendChild(c.T('p', cbFound ? 'rv1.found' : 'rv1.lost', { s: cbTime }, 'truth'));
+      r.appendChild(c.T('p', 'rv1.side', null, 'said'));
+      var two = c.h('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px' },
+        c.h('div', { 'class': 'flick', style: 'margin:0', html: svg(false, true) }), c.h('div', { 'class': 'flick', style: 'margin:0', html: svg(true, true) }));
+      r.appendChild(two);
+      r.appendChild(c.btn('next', c.next));
+    },
+    function (c) {
+      function mean(a) { return a.length ? a.reduce(function (s, x) { return s + x.ms; }, 0) / a.length : 0; }
+      var cg = sres.filter(function (x) { return x.cong; }), ic = sres.filter(function (x) { return !x.cong; });
+      var mc = Math.round(mean(cg)), mi = Math.round(mean(ic)), err = ic.filter(function (x) { return !x.ok; }).length;
+      c.S.slow = mc ? Math.round((mi - mc) / mc * 100) : 0;
+      var r = c.screen(false);
+      r.appendChild(c.kicker('reveal.kicker'));
+      r.appendChild(c.title('rv2.title'));
+      r.appendChild(c.T('p', 'rv2.text', null, 'said'));
+      var mx = Math.max(mc, mi, 1);
+      r.appendChild(c.h('div', { 'class': 'bars' }, c.bar('rv2.cong', { x: mc }, mc / mx * 100, true), c.bar('rv2.inc', { x: mi }, mi / mx * 100)));
+      r.appendChild(c.T('p', c.S.slow > 5 ? 'rv2.slow' : 'rv2.fast', { x: c.S.slow }, 'truth'));
+      if (err) { r.appendChild(c.T('p', 'rv2.err', { n: err }, 'said')); }
+      r.appendChild(c.btn('to.explain', c.next));
+    }
+  ],
+  explain: function (c) {
+    return [{ t: 'ex.a.t', b: 'ex.a.b', you: cbFound ? 'ex.y.a' : 'ex.y.a2', vars: { s: cbTime } }, { t: 'ex.b.t', b: 'ex.b.b' }];
+  },
+  who: 'who',
+  end: function (c) { return { k: (!cbFound || +cbTime > 8 || c.S.slow > 5) ? 'end.slow' : 'end.ok' }; }
+});
+})();
+
+</script>
+</body>
+</html>

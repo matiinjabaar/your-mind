@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050505">
+<meta name="color-scheme" content="dark">
+<title>الحلقة 10 — من أنت دون ذاكرتك؟ — DON’T TRUST YOUR MIND</title>
+<meta name="description" content="إذا تغيّرت ذكرياتك، هل تبقى أنت؟">
+<script>
+(function () {
+  var root = document.documentElement, lang = 'ar', s = null;
+  try { s = localStorage.getItem('dtym-lang'); } catch (e) {}
+  if (s === 'ar' || s === 'ku' || s === 'en') { lang = s; }
+  root.lang = lang; root.dir = lang === 'en' ? 'ltr' : 'rtl'; root.className += ' js';
+})();
+</script>
+<link rel="stylesheet" href="assets/ep.css">
+</head>
+<body>
+<noscript><p style="padding:40px;text-align:center">هذه الحلقة تحتاج JavaScript.</p></noscript>
+<script src="assets/ep.js"></script>
+<script>
+/* EPISODE 10 — WHO ARE YOU WITHOUT YOUR MEMORIES? */
+(function () {
+var words = [], memory = '', erased = [], still = null, core = null, mem2 = '';
+function toks(s) { return s.toLowerCase().replace(/[.,،؛!?؟«»"]/g, ' ').split(/\s+/).filter(Boolean); }
+
+DTYM.run({
+  n: 10,
+  i18n: {
+    ar: {
+      'intro.title': 'إذا تغيّرت ذكرياتك، فهل تبقى الشخص نفسه؟',
+      'intro.text': 'الحلقة الأخيرة. لا خدع بصرية هذه المرة. فقط أنت، وذكرياتك، وسؤال لم يجد له أحد جواباً نهائياً.',
+      'w.title': 'اكتب ثلاث كلمات تصفك', 'w.ph': 'كلمة', 'w.need': 'اكتب الكلمات الثلاث.',
+      'm.title': 'اكتب ذكرى واحدة لا تريد أن تفقدها أبداً', 'm.hint': 'جملة أو جملتان. لن يراها أحد، ولن تُرسل إلى أي مكان.', 'm.ph': 'أتذكر حين…', 'm.need': 'اكتب ذكراك أولاً.',
+      'e.title': 'عليك أن تمحو أربعة', 'e.hint': 'تخيّل أن شيئاً ما سيمحو جزءاً من ذاكرتك. يمكنك أن تختار ماذا تخسر. اختر أربعة.', 'e.left': 'بقي أن تمحو {n}',
+      'e1': 'أسماء أصدقائك', 'e2': 'وجوه عائلتك', 'e3': 'كل طفولتك', 'e4': 'لغتك الأم', 'e5': 'مهاراتك: القيادة، الكتابة، الطبخ', 'e6': 'آخر سنة من حياتك', 'e7': 'ذكراك: «{x}»',
+      's.title': 'بعد ما محوته… هل ما زلت أنت؟', 's.yes': 'نعم، ما زلت أنا', 's.no': 'لا، صرت شخصاً آخر', 's.idk': 'لا أعرف',
+      'cw.title': 'رجل يعيش في سبع ثوانٍ',
+      'cw.text': 'عام 1985 أصيب الموسيقي البريطاني كلايف ويرينغ بالتهاب في الدماغ دمّر ذاكرته. منذ ذلك اليوم لا يتذكر أكثر من 7 إلى 30 ثانية. كل لحظة يشعر أنه استيقظ للتو. كتب في مذكرته مئات المرات: «الآن أنا مستيقظ تماماً، للمرة الأولى». ومع ذلك، حين يجلس أمام البيانو، يعزف كما كان. وحين تدخل زوجته ديبورا، يركض نحوها ويحتضنها كأنه لم يرها منذ سنوات، في كل مرة.',
+      'cw.q': 'فهل كان كلايف ما زال كلايف؟',
+      'c.title': 'إذن، ما الذي يجعلك أنت؟', 'c1': 'ذكرياتي', 'c2': 'شخصيتي وقيمي', 'c3': 'جسدي', 'c4': 'علاقاتي بالناس', 'c5': 'لا شيء ثابت',
+      'r.title': 'اكتب ذكراك مرة أخرى', 'r.hint': 'الذكرى نفسها التي كتبتها قبل دقائق. لا تحاول أن تتذكر الكلمات، فقط اكتبها كما تتذكرها الآن.',
+      'rv1.title': 'لم تتذكّر ذكراك. أعدت بناءها',
+      'rv1.text': 'هذه نسختك الأولى، قبل دقائق:', 'rv1.text2': 'وهذه نسختك الآن:',
+      'rv1.diff': '{n} من كلماتك تغيّرت في دقائق قليلة. الذكرى نفسها، لكنك رويتها بشكل مختلف. وفي كل مرة تتذكرها، تُحفظ النسخة الجديدة مكان القديمة.',
+      'rv1.same': 'كتبتها بالكلمات نفسها تقريباً. لكن بعد سنة، لن تكون الكلمات نفسها. ولا التفاصيل.',
+      'rv2.title': 'ما محوته يقول عنك أكثر مما تظن',
+      'rv2.kept': 'محوت أربعة أشياء، واحتفظت بهذه:', 'rv2.still.yes': 'وقلت إنك ما زلت أنت.', 'rv2.still.no': 'وقلت إنك صرت شخصاً آخر.', 'rv2.still.idk': 'ولم تعرف إن كنت ما زلت أنت.',
+      'rv2.res': 'في دراسة عام 2014، سأل الباحثون الناس: متى يتوقف الإنسان عن أن يكون «نفسه»؟ النتيجة: فقدان الذكريات كان أقل تأثيراً مما توقّعوا. ما جعل الناس يقولون «هذا لم يعد هو» كان تغيّر أخلاقه وقيمه: طيبته، صدقه، طريقة معاملته للآخرين.',
+      'rv2.core.c2': 'واخترت أن قيمك هي ما يجعلك أنت. العلم يوافقك.',
+      'rv2.core.x': 'واخترت «{x}». معظم الناس يختارون الذكريات أولاً، لكن حين يُختبرون يتبيّن أن القيم أهم.',
+      'ex.a.t': 'الذاكرة تُعاد كتابتها', 'ex.a.b': 'كل مرة تستدعي فيها ذكرى، يفتحها دماغك من جديد، ثم يعيد حفظها مع تغييرات صغيرة: مشاعرك الحالية، ما عرفته بعدها، ما رويته للآخرين. ذكرياتك الأقدم هي في الحقيقة نسخ من نسخ.',
+      'ex.b.t': 'أنت لست أرشيفاً', 'ex.b.b': 'إذا كانت ذكرياتك تتغيّر باستمرار، وبقيت مع ذلك «أنت»، فربما لم تكن ذكرياتك هي ما يصنعك. ربما ما يصنعك هو ما تختاره الآن: كيف تعامل الناس، وما تؤمن به، وما تفعله حين لا يراك أحد.',
+      'ex.y': 'وصفت نفسك بثلاث كلمات: {x}. هل جاءت هذه الكلمات من ذاكرتك… أم مما تختار أن تكونه؟',
+      'who': 'عام 2000 أظهر عالم الأعصاب كريم نادر أن الذكرى حين تُستدعى تصبح «لينة» ويجب أن يعيد الدماغ حفظها من جديد، وسمّى ذلك «إعادة التوطيد». وعام 2014 نشرت نينا ستروهمينغر وشون نيكولز دراسة «الذات الأخلاقية الأساسية» التي أظهرت أن القيم الأخلاقية، لا الذكريات، هي ما نعتبره جوهر الإنسان.',
+      'ex.sum': 'عقلك يخدعك في ما تراه وتتذكره وتصدّقه. لكن هناك شيئاً واحداً لا يستطيع أن يقرّره عنك: من تختار أن تكون.',
+      'end.title': 'لا تثق بعقلك. لكن ثق بما تختاره.',
+      'end.all': 'أنهيت الحلقات العشر. وفي كل حلقة، رأيت عقلك يفعل شيئاً لم تطلبه منه.',
+      'end.q': 'إذا نسيت كل شيء غداً… ما الشيء الوحيد الذي تريد أن يبقى منك؟'
+    },
+    ku: {
+      'intro.title': 'ئەگەر بیرهاتنێن تە بگوهۆڕن، ئەرێ تو هەمان کەس دمینی؟',
+      'intro.text': 'بەشا دویماهیێ. ڤێ جارێ چ فێلێن دیتنێ نینن. تنێ تو، و بیرهاتنێن تە، و پسیارەک کەسی بەرسڤا دویماهیێ بۆ نەدیتی.',
+      'w.title': 'سێ پەیڤان بنڤیسە کو تە وەسف دکەن', 'w.ph': 'پەیڤ', 'w.need': 'هەر سێ پەیڤان بنڤیسە.',
+      'm.title': 'بیرهاتنەکێ بنڤیسە کو قەت تە ناڤێت ژ دەست بدەی', 'm.hint': 'ڕستەیەک یان دوو. کەس نابینیت، و بۆ چ جهان نائێتە فرێکرن.', 'm.ph': 'بیرا من دهێت دەمێ…', 'm.need': 'پێشی بیرهاتنا خۆ بنڤیسە.',
+      'e.title': 'دڤێت تو چاران ژێ ببەی', 'e.hint': 'هزر بکە تشتەک دێ پارچەیەکێ ژ بیرا تە ژێ بەت. تو دشێی هەلبژێری کا چ ژ دەست ددەی. چاران هەلبژێرە.', 'e.left': 'مایە {n} ژێ ببەی',
+      'e1': 'ناڤێن هەڤالێن تە', 'e2': 'ڕوویێن مالباتا تە', 'e3': 'هەمی زارۆکینیا تە', 'e4': 'زمانێ تە یێ دایکێ', 'e5': 'شارەزاییێن تە: ئاژۆتن، نڤیسین، چێکرنا خوارنێ', 'e6': 'سالا دویماهیێ ژ ژیانا تە', 'e7': 'بیرهاتنا تە: «{x}»',
+      's.title': 'پشتی ئەوا تە ژێ بری… ئەرێ تو هێشتا تویی؟', 's.yes': 'بەلێ، هێشتا ئەزم', 's.no': 'نەخێر، بوومە کەسەکێ دی', 's.idk': 'نزانم',
+      'cw.title': 'زەلامەک د حەفت چرکەیان دا دژیت',
+      'cw.text': 'ل سالا 1985 مۆسیقارێ بەریتانی کلایڤ وێرینگ تووشی هەوکرنەکا مێشکی بوو کو بیرا وی وێران کر. ژ وێ ڕۆژێ پتر ژ 7 هەتا 30 چرکەیان بیر نائینیت. هەر گاڤەکێ هەست دکەت نوکە هشیار بوو. د بیرهاتنامەیا خۆ دا سەدان جاران نڤیسی: «نوکە ئەز ب تەمامی هشیارم، بۆ جارا ئێکێ». دگەل هندێ ژی، دەمێ ل بەر پیانۆیێ دڕوینیت، وەکی بەرێ دژەنیت. و دەمێ ژنا وی دێبۆرا دهێتە ژوور، بەرەڤ وێ دبەزیت و هەمێز دکەت وەکی چەند سالانە نەدیتی، هەر جار.',
+      'cw.q': 'ئەرێ کلایڤ هێشتا کلایڤ بوو؟',
+      'c.title': 'ڤێجا، چ تە دکەتە تو؟', 'c1': 'بیرهاتنێن من', 'c2': 'کەسایەتی و بهایێن من', 'c3': 'لەشێ من', 'c4': 'پەیوەندیێن من دگەل خەلکی', 'c5': 'چ تشت جێگیر نینە',
+      'r.title': 'بیرهاتنا خۆ دووبارە بنڤیسە', 'r.hint': 'هەمان ئەو بیرهاتن یا تە بەری چەند خولەکان نڤیسی. هەول نەدە پەیڤان بیر بینی، تنێ وەکی نوکە بیر دئینی بنڤیسە.',
+      'rv1.title': 'تە بیرهاتنا خۆ بیر نەئینا. تە ژ نوو ئاڤا کر',
+      'rv1.text': 'ئەڤە نڤیسینا تە یا ئێکێیە، بەری چەند خولەکان:', 'rv1.text2': 'و ئەڤە نڤیسینا تە یا نوکەیە:',
+      'rv1.diff': '{n} ژ پەیڤێن تە د چەند خولەکان دا گوهۆڕین. هەمان بیرهاتن، بەلێ تە ب ڕەنگەکێ دی گێڕا. و هەر جارەکا تو بیر دئینی، نڤیسینا نوو ل جهێ یا کەڤن دهێتە پاراستن.',
+      'rv1.same': 'تە نێزیکی ب هەمان پەیڤان نڤیسی. بەلێ پشتی سالەکێ، پەیڤ نە ئەو دێ بن. و نە هوورگلی ژی.',
+      'rv2.title': 'ئەوا تە ژێ بری پتر ژ ئەوا تو هزر دکەی ل دۆر تە دبێژیت',
+      'rv2.kept': 'تە چار تشت ژێ برن، و تە ئەڤە هێلان:', 'rv2.still.yes': 'و تە گۆت تو هێشتا تویی.', 'rv2.still.no': 'و تە گۆت تو بوویە کەسەکێ دی.', 'rv2.still.idk': 'و تە نەزانی ئەرێ تو هێشتا تویی.',
+      'rv2.res': 'د لێکۆلینەکێ دا ل سالا 2014، لێکۆلەران پسیار ژ خەلکی کر: کەنگی مرۆڤ دهێلیت «ئەو ب خۆ» بیت؟ ئەنجام: ژ دەستدانا بیرهاتنان کێمتر کارتێکرن هەبوو ژ ئەوا وان پێشبینی دکر. ئەوا وە ل خەلکی کر بێژن «ئەڤە ئێدی ئەو نینە» گوهۆڕینا ڕەوشت و بهایێن وی بوو: باشیا وی، ڕاستگۆییا وی، ڕێکا وی دگەل خەلکی.',
+      'rv2.core.c2': 'و تە هەلبژارت کو بهایێن تە تە دکەنە تو. زانست دگەل تەیە.',
+      'rv2.core.x': 'و تە «{x}» هەلبژارت. پترییا خەلکی پێشی بیرهاتنان هەلدبژێرن، بەلێ دەمێ دهێنە تاقیکرن دیار دبیت کو بها گرنگترن.',
+      'ex.a.t': 'بیرهاتن دووبارە دهێتە نڤیسین', 'ex.a.b': 'هەر جارەکا تو بیرهاتنەکێ دئینیە بیرا خۆ، مێشکێ تە ژ نوو ڤەدکەت، پاشی دگەل گوهۆڕینێن بچووک دووبارە دپارێزیت: هەستێن تە یێن نوکە، ئەوا تە پشتی هینگێ زانی، ئەوا تە بۆ خەلکی گێڕای. بیرهاتنێن تە یێن کەڤنتر د ڕاستی دا کۆپیێن کۆپیانە.',
+      'ex.b.t': 'تو ئەرشیڤ نینی', 'ex.b.b': 'ئەگەر بیرهاتنێن تە بەردەوام بگوهۆڕن، و دگەل هندێ ژی تو «تو» مای، بەلکی بیرهاتنێن تە نە ئەو بن یێن تە چێدکەن. بەلکی ئەوا تە چێدکەت ئەوە یا تو نوکە هەلدبژێری: چاوا دگەل خەلکی هەلس و کەفت دکەی، و تو باوەریێ ب چ دکەی، و چ دکەی دەمێ کەس تە نابینیت.',
+      'ex.y': 'تە خۆ ب سێ پەیڤان وەسف کر: {x}. ئەرێ ئەڤ پەیڤە ژ بیرا تە هاتن… یان ژ وێ یا تو هەلدبژێری ببی؟',
+      'who': 'ل سالا 2000 زانایێ دەماران کەریم نادر دیار کر کو بیرهاتن دەمێ دهێتە ئینان «نەرم» دبیت و دڤێت مێشک ژ نوو بپارێزیت، و ناڤێ «دووبارە بهێزکرن» لێ کر. و ل سالا 2014 نینا ستروهمینگەر و شۆن نیکۆلز لێکۆلینا «خودیا ڕەوشتی یا بنەڕەتی» بەلاڤ کر کو دیار کر بهایێن ڕەوشتی، نە بیرهاتن، ئەون یێن ئەم وەکی ناڤەڕۆکا مرۆڤی دبینین.',
+      'ex.sum': 'مێشکێ تە تە د وێ یا تو دبینی و بیر دئینی و باوەری پێ دکەی دا دخاپینیت. بەلێ تشتەک هەیە نەشێت بۆ تە بڕیارێ ل سەر بدەت: تو هەلدبژێری ببی کێ.',
+      'end.title': 'باوەریێ ب مێشکێ خۆ نەکە. بەلێ باوەریێ ب وێ بکە یا تو هەلدبژێری.',
+      'end.all': 'تە هەر دەه بەش ب دویماهی ئینان. و د هەر بەشەکێ دا، تە دیت مێشکێ تە تشتەک کر کو تە ژێ نەخواستبوو.',
+      'end.q': 'ئەگەر سبەهی تو هەمی تشتان ژبیر بکەی… تاکە تشتێ تە دڤێت ژ تە بمینیت چیە؟'
+    },
+    en: {
+      'intro.title': 'IF YOUR MEMORIES CHANGED, WOULD YOU STILL BE YOU?',
+      'intro.text': 'The final episode. No visual tricks this time. Just you, your memories, and a question nobody has answered for good.',
+      'w.title': 'WRITE THREE WORDS THAT DESCRIBE YOU', 'w.ph': 'word', 'w.need': 'Write all three words.',
+      'm.title': 'WRITE ONE MEMORY YOU NEVER WANT TO LOSE', 'm.hint': 'A sentence or two. Nobody will see it, and it is never sent anywhere.', 'm.ph': 'I remember when…', 'm.need': 'Write your memory first.',
+      'e.title': 'YOU MUST ERASE FOUR', 'e.hint': 'Imagine something is about to erase part of your memory. You get to choose what you lose. Pick four.', 'e.left': '{n} left to erase',
+      'e1': 'Your friends’ names', 'e2': 'Your family’s faces', 'e3': 'Your entire childhood', 'e4': 'Your mother tongue', 'e5': 'Your skills: driving, writing, cooking', 'e6': 'The last year of your life', 'e7': 'Your memory: “{x}”',
+      's.title': 'AFTER WHAT YOU ERASED… ARE YOU STILL YOU?', 's.yes': 'Yes, I’m still me', 's.no': 'No, I’m someone else', 's.idk': 'I don’t know',
+      'cw.title': 'A MAN WHO LIVES IN SEVEN SECONDS',
+      'cw.text': 'In 1985, British musician Clive Wearing caught a brain infection that destroyed his memory. Since that day he remembers no more than 7 to 30 seconds. Every moment, he feels he has just woken up. In his diary he wrote hundreds of times: “Now I am completely awake, for the first time.” And yet, when he sits at the piano, he plays as he always did. And when his wife Deborah walks in, he runs to embrace her as if he hasn’t seen her in years — every single time.',
+      'cw.q': 'So was Clive still Clive?',
+      'c.title': 'SO, WHAT MAKES YOU YOU?', 'c1': 'My memories', 'c2': 'My character and values', 'c3': 'My body', 'c4': 'My relationships', 'c5': 'Nothing is fixed',
+      'r.title': 'WRITE YOUR MEMORY AGAIN', 'r.hint': 'The same memory you wrote a few minutes ago. Don’t try to recall the words — just write it the way you remember it now.',
+      'rv1.title': 'YOU DIDN’T RECALL YOUR MEMORY. YOU REBUILT IT',
+      'rv1.text': 'This is your first version, a few minutes ago:', 'rv1.text2': 'And this is your version now:',
+      'rv1.diff': '{n} of your words changed within minutes. Same memory, told differently. And every time you recall it, the new version is saved in place of the old one.',
+      'rv1.same': 'You wrote it with almost the same words. But in a year, the words won’t be the same. Nor the details.',
+      'rv2.title': 'WHAT YOU ERASED SAYS MORE ABOUT YOU THAN YOU THINK',
+      'rv2.kept': 'You erased four things and kept these:', 'rv2.still.yes': 'And you said you are still you.', 'rv2.still.no': 'And you said you became someone else.', 'rv2.still.idk': 'And you didn’t know whether you are still you.',
+      'rv2.res': 'In a 2014 study, researchers asked people: when does a person stop being “themselves”? The result: losing memories mattered less than expected. What made people say “this is not him anymore” was a change in moral character: kindness, honesty, how they treat others.',
+      'rv2.core.c2': 'And you chose your values as what makes you you. Science agrees.',
+      'rv2.core.x': 'And you chose “{x}”. Most people choose memories first, but when tested, values turn out to matter more.',
+      'ex.a.t': 'MEMORY IS REWRITTEN', 'ex.a.b': 'Every time you recall a memory, your brain reopens it, then saves it again with small changes: your current feelings, what you learned since, how you told it to others. Your oldest memories are really copies of copies.',
+      'ex.b.t': 'YOU ARE NOT AN ARCHIVE', 'ex.b.b': 'If your memories keep changing and you are still “you”, maybe your memories are not what makes you. Maybe what makes you is what you choose now: how you treat people, what you believe, what you do when no one is watching.',
+      'ex.y': 'You described yourself in three words: {x}. Did those words come from your memory… or from what you choose to be?',
+      'who': 'In 2000, neuroscientist Karim Nader showed that a recalled memory becomes “soft” and must be stored again by the brain — he called it reconsolidation. In 2014, Nina Strohminger and Shaun Nichols published the “essential moral self” study, showing that moral values, not memories, are what we see as a person’s core.',
+      'ex.sum': 'Your mind fools you in what you see, remember and believe. But there is one thing it cannot decide for you: who you choose to be.',
+      'end.title': 'DON’T TRUST YOUR MIND. BUT TRUST WHAT YOU CHOOSE.',
+      'end.all': 'You finished all ten episodes. In every one, you watched your mind do something you never asked it to.',
+      'end.q': 'If you forgot everything tomorrow… what is the one thing you want to remain of you?'
+    }
+  },
+  steps: [
+    function (c) {
+      var r = c.screen(false);
+      r.appendChild(c.title('w.title'));
+      var ins = [0, 1, 2].map(function (i) { var e = c.h('input', { 'class': 'inp', type: 'text', maxlength: '24', 'aria-label': c.t('w.ph') + ' ' + (i + 1) }); e.placeholder = c.t('w.ph') + ' ' + (i + 1); return e; });
+      var box = c.h('div', { style: 'display:grid;gap:10px;margin-top:20px' }); ins.forEach(function (e) { box.appendChild(e); });
+      r.appendChild(box);
+      r.appendChild(c.btn('next', function () {
+        var v = ins.map(function (e) { return e.value.trim(); });
+        if (v.some(function (x) { return !x; })) { c.toast(c.t('w.need')); return; }
+        words = v; c.next();
+      }));
+    },
+    function (c) {
+      var r = c.screen(false);
+      r.appendChild(c.title('m.title'));
+      r.appendChild(c.T('p', 'm.hint', null, 'hint'));
+      var ta = c.h('textarea', { 'class': 'inp', rows: '4', maxlength: '240', style: 'min-height:120px;padding:14px;margin-top:14px' }); ta.placeholder = c.t('m.ph');
+      ta.setAttribute('aria-label', c.t('m.title'));
+      r.appendChild(ta);
+      r.appendChild(c.btn('next', function () { if (!ta.value.trim()) { c.toast(c.t('m.need')); return; } memory = ta.value.trim(); c.next(); }));
+    },
+    function (c) {
+      var r = c.screen(false);
+      r.appendChild(c.title('e.title'));
+      r.appendChild(c.T('p', 'e.hint', null, 'hint'));
+      var left = c.T('p', 'e.left', { n: 4 }, 'running'); r.appendChild(left);
+      var box = c.h('div', { 'class': 'mem' });
+      var short = memory.length > 40 ? memory.slice(0, 40) + '…' : memory;
+      ['e1', 'e2', 'e3', 'e4', 'e5', 'e6', 'e7'].forEach(function (k) {
+        var b = c.h('button', { type: 'button', 'class': 'opt', t: k, v: k === 'e7' ? { x: short } : undefined, on: function () {
+          if (b.classList.contains('gone') || erased.length >= 4) { return; }
+          b.classList.add('gone'); b.disabled = true; erased.push(k);
+          left.setAttribute('data-v', JSON.stringify({ n: 4 - erased.length })); left.textContent = c.t('e.left', { n: 4 - erased.length });
+          if (erased.length === 4) { c.wait(700, c.next); }
+        } });
+        box.appendChild(b);
+      });
+      r.appendChild(box);
+      c.S.short = short;
+    },
+    function (c) {
+      var r = c.screen(false);
+      r.appendChild(c.title('s.title'));
+      r.appendChild(c.choice([{ v: 'yes', k: 's.yes' }, { v: 'no', k: 's.no' }, { v: 'idk', k: 's.idk' }], function (v) { still = v; c.wait(350, c.next); }));
+    },
+    function (c) {
+      var r = c.screen(false);
+      r.appendChild(c.title('cw.title'));
+      r.appendChild(c.T('p', 'cw.text', null, 'quote'));
+      r.appendChild(c.T('p', 'cw.q', null, 'end-q'));
+      r.appendChild(c.btn('next', c.next));
+    },
+    function (c) {
+      var r = c.screen(false);
+      r.appendChild(c.title('c.title'));
+      r.appendChild(c.choice(['c1', 'c2', 'c3', 'c4', 'c5'].map(function (k) { return { v: k, k: k }; }), function (v) { core = v; c.wait(350, c.next); }));
+    },
+    function (c) {
+      var r = c.screen(false);
+      r.appendChild(c.title('r.title'));
+      r.appendChild(c.T('p', 'r.hint', null, 'hint'));
+      var ta = c.h('textarea', { 'class': 'inp', rows: '4', maxlength: '240', style: 'min-height:120px;padding:14px;margin-top:14px' });
+      ta.setAttribute('aria-label', c.t('r.title'));
+      r.appendChild(ta);
+      r.appendChild(c.btn('see', function () { if (!ta.value.trim()) { c.toast(c.t('m.need')); return; } mem2 = ta.value.trim(); c.next(); }));
+    }
+  ],
+  reveal: [
+    function (c) {
+      var a = toks(memory), b = toks(mem2), ca = {}, n = 0;
+      a.forEach(function (w) { ca[w] = (ca[w] || 0) + 1; });
+      b.forEach(function (w) { if (ca[w]) { ca[w]--; } else { n++; } });
+      Object.keys(ca).forEach(function (k) { n += ca[k]; });
+      n = Math.ceil(n / 2);
+      var r = c.screen(false);
+      r.appendChild(c.kicker('reveal.kicker'));
+      r.appendChild(c.title('rv1.title'));
+      r.appendChild(c.T('p', 'rv1.text', null, 'said'));
+      r.appendChild(c.h('div', { 'class': 'quote', text: memory }));
+      r.appendChild(c.T('p', 'rv1.text2', null, 'said'));
+      r.appendChild(c.h('div', { 'class': 'quote', style: 'border-color:#858585', text: mem2 }));
+      r.appendChild(c.T('p', n > 1 ? 'rv1.diff' : 'rv1.same', { n: n }, 'truth'));
+      r.appendChild(c.btn('next', c.next));
+    },
+    function (c) {
+      var r = c.screen(false);
+      r.appendChild(c.kicker('reveal.kicker'));
+      r.appendChild(c.title('rv2.title'));
+      r.appendChild(c.T('p', 'rv2.kept', null, 'said'));
+      var box = c.h('div', { 'class': 'mem' });
+      ['e1', 'e2', 'e3', 'e4', 'e5', 'e6', 'e7'].forEach(function (k) { if (erased.indexOf(k) < 0) { box.appendChild(c.h('div', { 'class': 'opt', style: 'display:flex;align-items:center', t: k, v: k === 'e7' ? { x: c.S.short } : undefined })); } });
+      r.appendChild(box);
+      r.appendChild(c.T('p', 'rv2.still.' + still, null, 'truth'));
+      r.appendChild(c.T('p', 'rv2.res', null, 'quote'));
+      r.appendChild(c.T('p', core === 'c2' ? 'rv2.core.c2' : 'rv2.core.x', { x: { k: core } }, 'truth'));
+      r.appendChild(c.btn('to.explain', c.next));
+    }
+  ],
+  explain: function (c) { return [{ t: 'ex.a.t', b: 'ex.a.b' }, { t: 'ex.b.t', b: 'ex.b.b', you: 'ex.y', vars: { x: words.join('، ') } }]; },
+  who: 'who',
+  end: function (c) { return { k: 'end.all' }; }
+});
+})();
+
+</script>
+</body>
+</html>

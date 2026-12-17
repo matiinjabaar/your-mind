@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050505">
+<meta name="color-scheme" content="dark">
+<title>الحلقة 07 — وهم السيطرة — DON’T TRUST YOUR MIND</title>
+<meta name="description" content="هل تتحكم فعلاً في قراراتك؟">
+<script>
+(function () {
+  var root = document.documentElement, lang = 'ar', s = null;
+  try { s = localStorage.getItem('dtym-lang'); } catch (e) {}
+  if (s === 'ar' || s === 'ku' || s === 'en') { lang = s; }
+  root.lang = lang; root.dir = lang === 'en' ? 'ltr' : 'rtl'; root.className += ' js';
+})();
+</script>
+<link rel="stylesheet" href="assets/ep.css">
+</head>
+<body>
+<noscript><p style="padding:40px;text-align:center">هذه الحلقة تحتاج JavaScript.</p></noscript>
+<script src="assets/ep.js"></script>
+<script>
+/* EPISODE 07 — THE ILLUSION OF CONTROL */
+(function () {
+var ROUNDS = 10, RED0 = 0, RED1 = 108; /* red sector = 30% of the circle */
+var results = [], ctrl = null, ctrl2 = null, myNum = null, swap = null;
+
+function wheelSVG() {
+  function arc(a0, a1, r) {
+    var p = function (a) { var t = (a - 90) * Math.PI / 180; return [150 + r * Math.cos(t), 150 + r * Math.sin(t)]; };
+    var s = p(a0), e = p(a1);
+    return 'M150 150 L' + s[0] + ' ' + s[1] + ' A' + r + ' ' + r + ' 0 ' + (a1 - a0 > 180 ? 1 : 0) + ' 1 ' + e[0] + ' ' + e[1] + ' Z';
+  }
+  var s = '<svg viewBox="0 0 300 300" aria-hidden="true">';
+  for (var a = RED1; a < 360; a += 36) { s += '<path d="' + arc(a, Math.min(a + 36, 360), 140) + '" fill="' + ((a / 36) % 2 ? '#1a1a1a' : '#101010') + '" stroke="#050505"/>'; }
+  s += '<path d="' + arc(RED0, RED1, 140) + '" fill="#B51224"/>';
+  s += '<circle cx="150" cy="150" r="140" fill="none" stroke="rgba(245,245,245,.3)"/>';
+  s += '<g class="needle"><line x1="150" y1="150" x2="150" y2="22" stroke="#F5F5F5" stroke-width="4" stroke-linecap="round"/><circle cx="150" cy="150" r="10" fill="#F5F5F5"/></g>';
+  return s + '</svg>';
+}
+
+function spin(c) {
+  var r = c.screen(true);
+  var k = results.length;
+  r.appendChild(c.h('p', { 'class': 'qnum', text: (k + 1) + ' / ' + ROUNDS, style: 'text-align:center' }));
+  r.appendChild(c.title('w.title'));
+  r.appendChild(c.T('p', 'w.hint', null, 'hint'));
+  var wh = c.h('div', { 'class': 'wheel', html: wheelSVG() });
+  var needle = wh.querySelector('.needle');
+  r.appendChild(wh);
+  var pins = c.h('div', { 'class': 'pinlist', 'aria-hidden': 'true' });
+  for (var i = 0; i < ROUNDS; i++) { pins.appendChild(c.h('i', { 'class': results[i] === undefined ? '' : (results[i] ? 'w' : 'l') })); }
+  r.appendChild(pins);
+  var msg = c.h('p', { 'class': 'truth', 'aria-live': 'polite', style: 'min-height:1.9em' });
+  r.appendChild(msg);
+  var ang = Math.random() * 360, speed = 420, stopping = false;
+  c.loop(function (dt) {
+    if (!stopping) { ang = (ang + speed * dt) % 360; needle.setAttribute('transform', 'rotate(' + ang + ' 150 150)'); }
+  });
+  var b = c.btn('w.stop', function () {
+    if (stopping) { return; } stopping = true; b.disabled = true;
+    /* the outcome is decided here, by chance alone. Your timing changes nothing. */
+    var win = Math.random() < 0.3;
+    var target = win ? RED0 + 10 + Math.random() * (RED1 - RED0 - 20) : RED1 + 8 + Math.random() * (360 - RED1 - 16);
+    var from = ang, to = from + ((target - from + 720) % 360) + 360, t = 0, D = 1.3;
+    c.loop(function (dt) {
+      t += dt; var p = Math.min(1, t / D), e = 1 - Math.pow(1 - p, 3);
+      needle.setAttribute('transform', 'rotate(' + (from + (to - from) * e) + ' 150 150)');
+      if (p >= 1) {
+        results.push(win);
+        msg.setAttribute('data-i18n', win ? 'w.win' : 'w.lose'); msg.textContent = c.t(win ? 'w.win' : 'w.lose');
+        pins.children[k].className = win ? 'w' : 'l';
+        c.wait(900, function () { if (results.length < ROUNDS) { spin(c); } else { c.next(); } });
+        return false;
+      }
+    });
+  });
+  r.appendChild(b);
+}
+
+DTYM.run({
+  n: 7,
+  i18n: {
+    ar: {
+      'intro.title': 'هل تتحكم فعلاً في قراراتك، أم أنك تتوهم السيطرة؟',
+      'intro.text': 'لعبة توقيت بسيطة: أوقف المؤشر على اللون الأحمر. عشر محاولات. ركّز، فالتوقيت هو كل شيء.',
+      'w.title': 'أوقف المؤشر على الأحمر', 'w.hint': 'اضغط «أوقف» في اللحظة المناسبة.', 'w.stop': 'أوقف',
+      'w.win': 'أصبت الأحمر!', 'w.lose': 'فاتك الأحمر.',
+      'q1.title': 'إلى أي حد أثّر توقيتك ومهارتك في النتيجة؟', 'q1.lo': 'لا تأثير', 'q1.hi': 'تأثير كبير',
+      'l.title': 'لعبة ثانية: يانصيب', 'l.hint': 'اختر رقماً من 1 إلى 20. إذا سُحب رقمك تربح.',
+      'l.offer': 'عرض خاص: يمكنك أن تبدّل رقمك بتذكرة فيها رقمان عشوائيان بدل رقم واحد. هل تبدّل؟',
+      'l.yes': 'نعم، أبدّل', 'l.no': 'لا، أحتفظ برقمي',
+      'q2.title': 'آخر سؤال', 'q2.q': 'حين كنت تضغط «أوقف»، هل شعرت أنك تتحسّن مع الوقت؟', 'q2.yes': 'نعم', 'q2.no': 'لا', 'q2.bit': 'قليلاً',
+      'rv.title': 'لم يكن لتوقيتك أي تأثير',
+      'rv.text': 'في اللحظة التي تضغط فيها «أوقف»، كان الكود يقرر النتيجة بالقرعة، ثم يحرّك المؤشر إليها. هذا هو السطر بالضبط:',
+      'rv.code': 'var win = Math.random() < 0.3;',
+      'rv.wins': 'مرات أصبت فيها', 'rv.ctrl': 'تقييمك لتأثير مهارتك',
+      'rv.felt': 'قيّمت تأثير مهارتك بـ {x} من 6، والنتيجة كانت قرعة 100%.',
+      'rv.nofelt': 'قيّمت تأثير مهارتك بـ {x} من 6. لم ينخدع عقلك كثيراً هذه المرة.',
+      'rv.l.no': 'واحتفظت برقمك رغم أن التبديل كان يضاعف فرصتك. لأنك «اخترته» صار يبدو أكثر حظاً.',
+      'rv.l.yes': 'وبدّلت رقمك، وهذا القرار الصحيح: ضاعفت فرصتك. أغلب الناس لا يفعلون.',
+      'ex.a.t': 'العقل يكره العشوائية', 'ex.a.b': 'حين تفعل شيئاً بنفسك (تضغط، تختار، ترمي النرد بيدك) يشعر عقلك أنك تؤثر في النتيجة، حتى لو كانت عشوائية تماماً. هذا يفسّر لماذا يرمي اللاعبون النرد بقوة حين يريدون رقماً كبيراً.',
+      'ex.b.t': 'ما تختاره يبدو أثمن', 'ex.b.b': 'الرقم الذي اخترته ليس أكثر حظاً من غيره، لكن اختيارك له يجعلك تتمسك به. لهذا يحتفظ الناس بأسهم خاسرة وقرارات خاطئة: لأنها «قرارهم».',
+      'ex.y': 'شعرت بالسيطرة بدرجة {x} من 6.',
+      'who': 'عام 1975 أجرت عالمة النفس إلين لانغر في جامعة هارفارد تجارب على تذاكر اليانصيب. الموظفون الذين اختاروا تذكرتهم بأنفسهم طلبوا ثمناً لبيعها أعلى بأربع مرات تقريباً ممن أُعطيت لهم تذكرة عشوائية. سمّت ذلك «وهم السيطرة».',
+      'ex.sum': 'الشعور بالسيطرة مريح، لكنه ليس دليلاً على أنك تسيطر فعلاً.',
+      'end.title': 'ليس كل ما تشعر أنك تتحكم فيه… تحت سيطرتك.',
+      'end.hi': 'ضغطت عشر مرات، وشعرت أن يدك تصنع النتيجة. لم تكن كذلك.',
+      'end.lo': 'لم يخدعك الشعور بالسيطرة كثيراً. لكن ماذا عن قراراتك الكبيرة؟',
+      'end.q': 'ما الشيء في حياتك الذي تظن أنك تتحكم فيه… وهو في الحقيقة صدفة؟'
+    },
+    ku: {
+      'intro.title': 'ئەرێ تو ب ڕاستی کۆنتڕۆلا بڕیارێن خۆ دکەی، یان وەهما کۆنتڕۆلێ هەیە؟',
+      'intro.text': 'یاریەکا دەمی یا سانا: نیشاندەری ل سەر ڕەنگێ سۆر ڕاوەستینە. دەه هەول. کۆم ببە، دەم هەمی تشتە.',
+      'w.title': 'نیشاندەری ل سەر سۆر ڕاوەستینە', 'w.hint': 'د دەمێ گونجای دا «ڕاوەستینە» بکە.', 'w.stop': 'ڕاوەستینە',
+      'w.win': 'تە سۆر گرت!', 'w.lose': 'سۆر ژ تە چوو.',
+      'q1.title': 'دەم و شارەزاییا تە چەند کار ل ئەنجامی کر؟', 'q1.lo': 'چ کارتێکرن', 'q1.hi': 'کارتێکرنەکا مەزن',
+      'l.title': 'یاریا دووێ: لۆتۆ', 'l.hint': 'ژمارەکێ ژ 1 هەتا 20 هەلبژێرە. ئەگەر ژمارا تە دەرکەفت، تو قازانج دکەی.',
+      'l.offer': 'پێشنیارەکا تایبەت: تو دشێی ژمارا خۆ ب بلیتەکێ بگوهۆڕی کو دوو ژمارێن هەڕەمەکی تێدا هەبن نە ئێک. ئەرێ تو دگوهۆڕی؟',
+      'l.yes': 'بەلێ، دگوهۆڕم', 'l.no': 'نەخێر، ژمارا خۆ دهێلم',
+      'q2.title': 'پسیارا دویماهیێ', 'q2.q': 'دەمێ تە «ڕاوەستینە» دکر، تە هەست کر تو د گەل دەمی باشتر دبی؟', 'q2.yes': 'بەلێ', 'q2.no': 'نەخێر', 'q2.bit': 'کێمەکێ',
+      'rv.title': 'دەمێ تە چ کارتێکرن نەبوو',
+      'rv.text': 'د وی گاڤی دا یا تو «ڕاوەستینە» دکەی، کۆدی ئەنجام ب پشکێ دیار دکر، پاشی نیشاندەر بەرەڤ وی دبر. ئەڤە ب درستی ئەو ڕێزە:',
+      'rv.code': 'var win = Math.random() < 0.3;',
+      'rv.wins': 'جارێن تە گرتی', 'rv.ctrl': 'نرخاندنا تە بۆ کارتێکرنا شارەزاییا تە',
+      'rv.felt': 'تە کارتێکرنا شارەزاییا خۆ ب {x} ژ 6 نرخاند، و ئەنجام 100% پشک بوو.',
+      'rv.nofelt': 'تە کارتێکرنا شارەزاییا خۆ ب {x} ژ 6 نرخاند. ڤێ جارێ مێشکێ تە زۆر نەهاتە خاپاندن.',
+      'rv.l.no': 'و تە ژمارا خۆ هێلا، هەرچەندە گوهۆڕین دەرفەتا تە دوو قات دکر. ژبەر کو تە «هەلبژارتبوو» ب بەختتر دیار بوو.',
+      'rv.l.yes': 'و تە ژمارا خۆ گوهۆڕی، و ئەڤە بڕیارا دروستە: تە دەرفەتا خۆ دوو قات کر. پترییا خەلکی ئەڤێ ناکەن.',
+      'ex.a.t': 'مێشک حەز ژ هەڕەمەکیێ ناکەت', 'ex.a.b': 'دەمێ تو ب خۆ تشتەکی دکەی (پەستێ دکەی، هەلدبژێری، زارێ ب دەستێ خۆ دهاڤێژی) مێشکێ تە هەست دکەت تو کار ل ئەنجامی دکەی، هەتا ئەگەر ب تەمامی هەڕەمەکی بیت. ئەڤە ڕوون دکەت بۆچی یاریکەر زارێ ب هێز دهاڤێژن دەمێ ژمارەکا مەزن دڤێت.',
+      'ex.b.t': 'ئەوا تو هەلدبژێری ب بهاتر دیار دبیت', 'ex.b.b': 'ئەو ژمارا تە هەلبژارتی ژ یێن دی ب بەختتر نینە، بەلێ هەلبژارتنا تە وێ دکەتە تشتەکێ تو پێڤە دگری. لەوا خەلک پشکێن زەرەرکار و بڕیارێن خەلەت دهێلن: چونکی «بڕیارا وانە».',
+      'ex.y': 'تە ب ئاستێ {x} ژ 6 هەست ب کۆنتڕۆلێ کر.',
+      'who': 'ل سالا 1975 زانایا دەروونی ئێلەن لانگەر ل زانکۆیا هارڤارد ئەزموون ل سەر بلیتێن لۆتۆیێ کرن. ئەو کارمەندێن بلیتا خۆ ب خۆ هەلبژارتین، بۆ فرۆتنا وێ نێزیکی چار جاران بهایێ بلندتر خواست ژ وان یێن بلیتەکا هەڕەمەکی وەرگرتی. وێ ناڤێ «وەهما کۆنتڕۆلێ» لێ کر.',
+      'ex.sum': 'هەستکرن ب کۆنتڕۆلێ ئارامە، بەلێ نە بەلگەیە کو تو ب ڕاستی کۆنتڕۆل دکەی.',
+      'end.title': 'نە هەمی ئەوا تو هەست دکەی کۆنتڕۆلا وێ دکەی… د بن دەستێ تە دایە.',
+      'end.hi': 'تە دەه جاران پەستێ کر، و تە هەست کر دەستێ تە ئەنجامی چێدکەت. نە وەسا بوو.',
+      'end.lo': 'هەستا کۆنتڕۆلێ زۆر تو نەخاپاندی. بەلێ بڕیارێن تە یێن مەزن چ؟',
+      'end.q': 'کیژ تشت د ژیانا تە دا هەیە تو هزر دکەی کۆنتڕۆلا وێ دکەی… و د ڕاستی دا ڕێکەفتە؟'
+    },
+    en: {
+      'intro.title': 'DO YOU REALLY CONTROL YOUR DECISIONS, OR JUST FEEL LIKE YOU DO?',
+      'intro.text': 'A simple timing game: stop the needle on red. Ten tries. Focus — timing is everything.',
+      'w.title': 'STOP THE NEEDLE ON RED', 'w.hint': 'Press “STOP” at the right moment.', 'w.stop': 'STOP',
+      'w.win': 'You hit red!', 'w.lose': 'You missed red.',
+      'q1.title': 'HOW MUCH DID YOUR TIMING AND SKILL AFFECT THE RESULT?', 'q1.lo': 'No effect', 'q1.hi': 'A big effect',
+      'l.title': 'SECOND GAME: A LOTTERY', 'l.hint': 'Pick a number from 1 to 20. If your number is drawn, you win.',
+      'l.offer': 'Special offer: you can swap your number for a ticket with two random numbers instead of one. Do you swap?',
+      'l.yes': 'Yes, swap', 'l.no': 'No, keep my number',
+      'q2.title': 'LAST QUESTION', 'q2.q': 'While pressing “STOP”, did you feel you were getting better over time?', 'q2.yes': 'Yes', 'q2.no': 'No', 'q2.bit': 'A little',
+      'rv.title': 'YOUR TIMING HAD NO EFFECT AT ALL',
+      'rv.text': 'The moment you pressed “STOP”, the code decided the result by chance, then moved the needle there. This is the exact line:',
+      'rv.code': 'var win = Math.random() < 0.3;',
+      'rv.wins': 'times you hit red', 'rv.ctrl': 'how much you said your skill mattered',
+      'rv.felt': 'You rated your skill’s effect {x} out of 6 — and the result was 100% chance.',
+      'rv.nofelt': 'You rated your skill’s effect {x} out of 6. Your mind wasn’t fooled much this time.',
+      'rv.l.no': 'And you kept your number even though swapping doubled your chances. Because you “chose” it, it felt luckier.',
+      'rv.l.yes': 'And you swapped — the right call: you doubled your chances. Most people don’t.',
+      'ex.a.t': 'THE MIND HATES RANDOMNESS', 'ex.a.b': 'When you do something yourself (press, choose, throw the dice by hand), your mind feels you influence the outcome — even when it is completely random. That is why players throw dice hard when they want a high number.',
+      'ex.b.t': 'WHAT YOU CHOOSE FEELS MORE VALUABLE', 'ex.b.b': 'The number you picked is no luckier than any other, but choosing it makes you cling to it. That is why people hold on to losing stocks and wrong decisions: because they are “theirs”.',
+      'ex.y': 'You felt in control at a level of {x} out of 6.',
+      'who': 'In 1975, Harvard psychologist Ellen Langer ran experiments with lottery tickets. Employees who picked their own ticket asked for almost four times more money to sell it than those handed a random one. She called it the illusion of control.',
+      'ex.sum': 'Feeling in control is comforting — but it is not proof that you are in control.',
+      'end.title': 'NOT EVERYTHING YOU FEEL YOU CONTROL… IS UNDER YOUR CONTROL.',
+      'end.hi': 'You pressed ten times and felt your hand was making the result. It wasn’t.',
+      'end.lo': 'The feeling of control didn’t fool you much. But what about your big decisions?',
+      'end.q': 'What in your life do you think you control… that is actually chance?'
+    }
+  },
+  steps: [
+    spin,
+    function (c) {
+      var r = c.screen(false);
+      r.appendChild(c.title('q1.title'));
+      r.appendChild(c.scale(function (v) { ctrl = v; c.wait(400, c.next); }, 'q1.lo', 'q1.hi'));
+    },
+    function (c) {
+      var r = c.screen(false);
+      r.appendChild(c.title('l.title')); r.appendChild(c.T('p', 'l.hint', null, 'hint'));
+      var g = c.h('div', { 'class': 'scale', style: 'grid-template-columns:repeat(5,1fr)' });
+      for (var i = 1; i <= 20; i++) { (function (n) {
+        g.appendChild(c.h('button', { type: 'button', 'aria-pressed': 'false', text: String(n), on: function () { myNum = n; this.setAttribute('aria-pressed', 'true'); c.wait(400, c.next); } }));
+      })(i); }
+      r.appendChild(g);
+    },
+    function (c) {
+      var r = c.screen(true);
+      r.appendChild(c.h('div', { 'class': 'frag-glyph', style: 'margin:10px auto 24px;animation:none', text: String(myNum) }));
+      r.appendChild(c.T('p', 'l.offer', null, 'lead'));
+      var box = c.choice([{ v: true, k: 'l.yes' }, { v: false, k: 'l.no' }], function (v) { swap = v; c.wait(400, c.next); });
+      box.style.width = '100%'; r.appendChild(box);
+    },
+    function (c) {
+      var r = c.screen(false);
+      r.appendChild(c.title('q2.title')); r.appendChild(c.T('p', 'q2.q', null, 'lead'));
+      r.appendChild(c.choice([{ v: 2, k: 'q2.yes' }, { v: 1, k: 'q2.bit' }, { v: 0, k: 'q2.no' }], function (v) { ctrl2 = v; c.wait(350, c.next); }));
+    }
+  ],
+  reveal: [
+    function (c) {
+      var wins = results.filter(Boolean).length;
+      var r = c.screen(false);
+      r.appendChild(c.kicker('reveal.kicker'));
+      r.appendChild(c.title('rv.title'));
+      r.appendChild(c.T('p', 'rv.text', null, 'said'));
+      r.appendChild(c.h('pre', { 'class': 'quote', style: 'direction:ltr;text-align:left;font-family:ui-monospace,Menlo,monospace;font-size:1rem;overflow:auto', text: 'var win = Math.random() < 0.3;' }));
+      r.appendChild(c.h('div', { 'class': 'stats' }, c.stat(wins + '/10', 'rv.wins'), c.stat(ctrl + '/6', 'rv.ctrl', null, ctrl >= 3)));
+      r.appendChild(c.T('p', ctrl >= 3 || ctrl2 > 0 ? 'rv.felt' : 'rv.nofelt', { x: ctrl }, 'truth'));
+      r.appendChild(c.T('p', swap ? 'rv.l.yes' : 'rv.l.no', null, 'truth'));
+      r.appendChild(c.btn('to.explain', c.next));
+    }
+  ],
+  explain: function (c) { return [{ t: 'ex.a.t', b: 'ex.a.b', you: 'ex.y', vars: { x: ctrl } }, { t: 'ex.b.t', b: 'ex.b.b' }]; },
+  who: 'who',
+  end: function (c) { return { k: (ctrl >= 3 || !swap) ? 'end.hi' : 'end.lo' }; }
+});
+})();
+
+</script>
+</body>
+</html>

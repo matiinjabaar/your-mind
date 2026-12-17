@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050505">
+<meta name="color-scheme" content="dark">
+<title>الحلقة 09 — التحيز التأكيدي — DON’T TRUST YOUR MIND</title>
+<meta name="description" content="لماذا نبحث عمّا يوافق أفكارنا؟">
+<script>
+(function () {
+  var root = document.documentElement, lang = 'ar', s = null;
+  try { s = localStorage.getItem('dtym-lang'); } catch (e) {}
+  if (s === 'ar' || s === 'ku' || s === 'en') { lang = s; }
+  root.lang = lang; root.dir = lang === 'en' ? 'ltr' : 'rtl'; root.className += ' js';
+})();
+</script>
+<link rel="stylesheet" href="assets/ep.css">
+</head>
+<body>
+<noscript><p style="padding:40px;text-align:center">هذه الحلقة تحتاج JavaScript.</p></noscript>
+<script src="assets/ep.js"></script>
+<script>
+/* EPISODE 09 — CONFIRMATION BIAS */
+(function () {
+var tests = [], guess = null, cards = [];
+function rule(a, b, c) { return a < b && b < c; }
+
+DTYM.run({
+  n: 9,
+  i18n: {
+    ar: {
+      'intro.title': 'لماذا نبحث عن الأدلة التي توافق أفكارنا ونتجاهل ما يعارضها؟',
+      'intro.text': 'لعبة تحقيق. عندي قاعدة سرية تحكم ثلاثة أرقام. مهمتك أن تكتشفها. ثم لغز بطاقات قصير.',
+      'w.title': 'القاعدة السرية', 'w.hint': 'الأرقام 2، 4، 6 تتبع القاعدة. اكتب أي ثلاثة أرقام تريد وسأقول لك إن كانت تتبعها. جرّب كما تشاء، ثم اضغط «عرفت القاعدة».',
+      'w.test': 'اختبر', 'w.know': 'عرفت القاعدة', 'w.yes': 'تتبع القاعدة ✓', 'w.no': 'لا تتبع القاعدة ✗', 'w.need': 'اكتب ثلاثة أرقام.',
+      'g.title': 'ما هي القاعدة؟',
+      'g1': 'أعداد زوجية تزيد بمقدار 2', 'g2': 'كل عدد يزيد عن السابق بمقدار ثابت', 'g3': 'أعداد زوجية فقط', 'g4': 'أي ثلاثة أعداد تصاعدية', 'g5': 'العدد الثالث هو مجموع الأولين',
+      'c.title': 'لغز البطاقات', 'c.hint': 'لكل بطاقة حرف على وجه ورقم على الوجه الآخر. القاعدة: «إذا كان على وجه البطاقة حرف علّة (A, E…)، فعلى الوجه الآخر رقم زوجي». أي البطاقات يجب أن تقلبها لتتأكد أن القاعدة صحيحة؟ اختر أقل عدد ممكن.',
+      'rv1.title': 'القاعدة كانت: أي ثلاثة أعداد تصاعدية',
+      'rv1.right': 'خمّنتها صحيحاً. لكن انظر كيف اختبرت:', 'rv1.wrong': 'تخمينك كان: «{x}». وانظر كيف اختبرت:',
+      'rv1.tests': 'اختبارات قلتُ لك فيها «نعم»', 'rv1.no': 'اختبارات قلتُ لك فيها «لا»',
+      'rv1.conf': 'كل اختباراتك جاءت بـ «نعم». بحثت عمّا يؤكد فكرتك، لا عمّا قد يهدمها. لو جرّبت 1، 2، 3 أو 10، 5، 1 لاكتشفت الحقيقة أسرع.',
+      'rv1.good': 'جرّبت أمثلة قد تقول «لا». هذا ما يفعله العلماء الجيدون، وما لا يفعله أغلب الناس.',
+      'rv2.title': 'الجواب: A و 7',
+      'rv2.text': 'A لأن خلفها يجب أن يكون رقماً زوجياً. و7 لأنه إذا كان خلفها حرف علّة، فالقاعدة مكسورة. أما 4 فلا تثبت شيئاً: أي حرف خلفها لا يخالف القاعدة.',
+      'rv2.you': 'اخترت: {x}.', 'rv2.ok': 'إجابة صحيحة. أقل من 10% من الناس يجيبون هكذا.', 'rv2.bad': 'أغلب الناس يختارون A و 4، لأن 4 «تؤكد» القاعدة. لكن التأكيد لا يثبت شيئاً.',
+      'ex.a.t': 'العقل يبحث عن «نعم»', 'ex.a.b': 'حين تؤمن بفكرة، يبحث عقلك تلقائياً عن الأمثلة التي توافقها. كل «نعم» تشعرك أنك تقترب من الحقيقة، بينما أنت تدور في المكان نفسه. اختبار واحد يقول «لا» قد يعلّمك أكثر من مئة اختبار يقول «نعم».',
+      'ex.b.t': 'هكذا تعمل خلاصاتك', 'ex.b.b': 'هذا ما يحدث في الأخبار التي تتابعها، والحسابات التي تقرأ لها، وحتى في رأيك عن الناس. تتذكر ما يؤكد رأيك، وتنسى ما يعارضه، وتشعر أن الأدلة كلها في صفّك.',
+      'ex.y': 'من أصل {n} اختبارات، {k} منها فقط كانت قادرة على أن تقول لك إنك مخطئ.',
+      'who': 'عام 1960 ابتكر عالم النفس البريطاني بيتر واسون لعبة «2، 4، 6»، وعام 1966 ابتكر «مهمة البطاقات الأربع». أغلب المشاركين لم يجرّبوا أبداً مثالاً يتوقعون أن يكون خاطئاً. واسون هو من صاغ مصطلح «الانحياز التأكيدي».',
+      'ex.sum': 'إذا أردت أن تعرف الحقيقة، لا تسأل: ما الذي يثبت أني على حق؟ بل اسأل: ما الذي قد يثبت أني مخطئ؟',
+      'end.title': 'عقلك ليس قاضياً. إنه محامٍ يدافع عمّا تؤمن به أصلاً.',
+      'end.y': 'بحثت عن التأكيد، ووجدته، وكانت الحقيقة في مكان آخر.',
+      'end.n': 'بحثت عن الدليل المعاكس هذه المرة. هل تفعل ذلك مع آرائك التي تحبها؟',
+      'end.q': 'ما الفكرة التي تؤمن بها بقوة… ولم تبحث يوماً عن دليل ضدها؟'
+    },
+    ku: {
+      'intro.title': 'بۆچی ئەم ل بەلگێن دگەل هزرێن مە دگونجن دگەڕێین و ئەوێن دژی وانن پشتگوهـ دهاڤێژین؟',
+      'intro.text': 'یاریەکا لێکۆلینێ. یاسایەکا نهێنی ل دەف من هەیە سێ ژمارێن ب ڕێڤە دبەت. ئەرکێ تە ئەوە بدۆزیەڤە. پاشی مەتەلەکا کورت یا کارتان.',
+      'w.title': 'یاسایا نهێنی', 'w.hint': 'ژمارێن 2، 4، 6 ل دویڤ یاسایێ دچن. هەر سێ ژمارێن تە دڤێن بنڤیسە و ئەز دێ بێژمە تە کا ل دویڤ یاسایێ دچن یان نە. چەند جاران تە دڤێت تاقی بکە، پاشی «من یاسا زانی» بکە.',
+      'w.test': 'تاقی بکە', 'w.know': 'من یاسا زانی', 'w.yes': 'ل دویڤ یاسایێ دچیت ✓', 'w.no': 'ل دویڤ یاسایێ ناچیت ✗', 'w.need': 'سێ ژماران بنڤیسە.',
+      'g.title': 'یاسا چیە؟',
+      'g1': 'ژمارێن جووت کو 2 زێدە دبن', 'g2': 'هەر ژمارەک ب ڕێژەیەکا جێگیر ژ یا بەری زێدەترە', 'g3': 'تنێ ژمارێن جووت', 'g4': 'هەر سێ ژمارێن بەرەڤ ژوور دچن', 'g5': 'ژمارا سێیێ کۆما هەردوو یێن ئێکێیە',
+      'c.title': 'مەتەلا کارتان', 'c.hint': 'هەر کارتەکێ پیتەک ل ڕوویەکی و ژمارەک ل ڕوویێ دی هەیە. یاسا: «ئەگەر ل ڕوویەکێ کارتێ پیتەکا دەنگدار (A, E…) هەبیت، ل ڕوویێ دی ژمارەکا جووت هەیە». دڤێت تو کیژ کارتان وەرگێڕی دا پشتڕاست ببی کو یاسا ڕاستە؟ کێمترین ژمارە هەلبژێرە.',
+      'rv1.title': 'یاسا ئەڤە بوو: هەر سێ ژمارێن بەرەڤ ژوور دچن',
+      'rv1.right': 'تە ب دروستی تێ گەهشت. بەلێ سەیر بکە تە چاوا تاقی کر:', 'rv1.wrong': 'تێگەهشتنا تە ئەڤە بوو: «{x}». و سەیر بکە تە چاوا تاقی کر:',
+      'rv1.tests': 'تاقیکرنێن من «بەلێ» گۆتییە تە', 'rv1.no': 'تاقیکرنێن من «نەخێر» گۆتییە تە',
+      'rv1.conf': 'هەمی تاقیکرنێن تە «بەلێ» ئینان. تو ل وی تشتی گەڕیای یێ بیرۆکا تە پشتڕاست دکەت، نە ل یێ دشێت وێ هەرفینیت. ئەگەر تە 1، 2، 3 یان 10، 5، 1 تاقی کربا، تە دێ ڕاستی بلەزتر دیت.',
+      'rv1.good': 'تە نموونە تاقی کرن کو دشیان «نەخێر» بێژن. ئەڤە ئەوە یا زانایێن باش دکەن، و پترییا خەلکی ناکەن.',
+      'rv2.title': 'بەرسڤ: A و 7',
+      'rv2.text': 'A چونکی دڤێت ل پشت وێ ژمارەکا جووت هەبیت. و 7 چونکی ئەگەر ل پشت وێ پیتەکا دەنگدار هەبیت، یاسا شکەستییە. بەلێ 4 چ تشتی پشتڕاست ناکەت: هەر پیتەکا ل پشت وێ بیت دژی یاسایێ نینە.',
+      'rv2.you': 'تە هەلبژارت: {x}.', 'rv2.ok': 'بەرسڤا دروست. کێمتر ژ 10% ژ خەلکی ڤێ بەرسڤێ ددەن.', 'rv2.bad': 'پترییا خەلکی A و 4 هەلدبژێرن، چونکی 4 یاسایێ «پشتڕاست دکەت». بەلێ پشتڕاستکرن چ تشتی ناسەلمینیت.',
+      'ex.a.t': 'مێشک ل «بەلێ» دگەڕێت', 'ex.a.b': 'دەمێ تو باوەریێ ب بیرۆکەکێ دکەی، مێشکێ تە ب خۆکاری ل وان نموونان دگەڕێت یێن دگەل دگونجن. هەر «بەلێ»یەک هەستا هندێ ددەتە تە کو تو نێزیکی ڕاستییێ دبی، لێ تو ل هەمان جهـ دزڤڕی. تاقیکرنەک کو «نەخێر» بێژیت دبیت پتر ژ سەد تاقیکرنێن «بەلێ» تشتان فێری تە بکەت.',
+      'ex.b.t': 'ئەنجامێن تە وەسا کار دکەن', 'ex.b.b': 'ئەڤە ئەوە یا د وان نووچەیان دا چێدبیت یێن تو دویڤ دچی، و ئەو هەژمارێن تو دخوینی، و هەتا د بۆچوونا تە ل سەر خەلکی دا. تو ئەوێ بیر دئینی یا بۆچوونا تە پشتڕاست دکەت، و ئەوا دژی وێ ژبیر دکەی، و هەست دکەی هەمی بەلگە د ڕێزا تە دانە.',
+      'ex.y': 'ژ {n} تاقیکرنان، تنێ {k} ژ وان دشیان بێژنە تە کو تو خەلەتی.',
+      'who': 'ل سالا 1960 زانایێ دەروونی یێ بەریتانی پیتەر واسۆن یاریا «2، 4، 6» دروست کر، و ل سالا 1966 «ئەرکێ چار کارتان». پترییا بەشداربوویان قەت نموونەیەک تاقی نەکر کو پێشبینی بکەن خەلەت بیت. واسۆن ئەو کەس بوو یێ زاراڤێ «لایەنگیریا پشتڕاستکرنێ» دانای.',
+      'ex.sum': 'ئەگەر تە بڤێت ڕاستییێ بزانی، پسیار نەکە: چ دسەلمینیت ئەز ل سەر ڕاستییێ مە؟ بەلکو پسیار بکە: چ دشێت بسەلمینیت ئەز خەلەتم؟',
+      'end.title': 'مێشکێ تە دادوەر نینە. ئەو پارێزەرە بەرگریێ ژ وێ دکەت یا تو ژ بەرێ باوەری پێ هەی.',
+      'end.y': 'تو ل پشتڕاستکرنێ گەڕیای، و تە دیت، و ڕاستی ل جهەکێ دی بوو.',
+      'end.n': 'ڤێ جارێ تو ل بەلگەیێ دژ گەڕیای. ئەرێ تو دگەل بۆچوونێن خۆ یێن تو حەز ژێ دکەی ژی ئەڤێ دکەی؟',
+      'end.q': 'تو ب هێز باوەریێ ب کیژ بیرۆکێ دکەی… و قەت ل بەلگەیەکێ دژی وێ نەگەڕیایی؟'
+    },
+    en: {
+      'intro.title': 'WHY DO WE LOOK FOR EVIDENCE THAT AGREES WITH US AND IGNORE THE REST?',
+      'intro.text': 'A detective game. I have a secret rule that governs three numbers. Your job is to discover it. Then a short card puzzle.',
+      'w.title': 'THE SECRET RULE', 'w.hint': 'The numbers 2, 4, 6 follow the rule. Type any three numbers and I’ll tell you if they follow it. Test as much as you like, then press “I KNOW THE RULE”.',
+      'w.test': 'TEST', 'w.know': 'I KNOW THE RULE', 'w.yes': 'Follows the rule ✓', 'w.no': 'Doesn’t follow the rule ✗', 'w.need': 'Type three numbers.',
+      'g.title': 'WHAT IS THE RULE?',
+      'g1': 'Even numbers going up by 2', 'g2': 'Each number goes up by the same amount', 'g3': 'Even numbers only', 'g4': 'Any three ascending numbers', 'g5': 'The third is the sum of the first two',
+      'c.title': 'THE CARD PUZZLE', 'c.hint': 'Each card has a letter on one side and a number on the other. The rule: “If a card has a vowel (A, E…) on one side, it has an even number on the other.” Which cards must you turn over to check the rule is true? Pick as few as possible.',
+      'rv1.title': 'THE RULE WAS: ANY THREE ASCENDING NUMBERS',
+      'rv1.right': 'You guessed it. But look at how you tested:', 'rv1.wrong': 'Your guess was: “{x}”. And look at how you tested:',
+      'rv1.tests': 'tests where I said “yes”', 'rv1.no': 'tests where I said “no”',
+      'rv1.conf': 'All your tests got a “yes”. You looked for what confirmed your idea, not for what could break it. Trying 1, 2, 3 or 10, 5, 1 would have revealed the truth faster.',
+      'rv1.good': 'You tried examples that could get a “no”. That is what good scientists do — and what most people don’t.',
+      'rv2.title': 'THE ANSWER: A AND 7',
+      'rv2.text': 'A, because there must be an even number behind it. And 7, because if there is a vowel behind it, the rule is broken. 4 proves nothing: any letter behind it doesn’t break the rule.',
+      'rv2.you': 'You chose: {x}.', 'rv2.ok': 'Correct. Fewer than 10% of people answer this way.', 'rv2.bad': 'Most people pick A and 4, because 4 “confirms” the rule. But confirmation proves nothing.',
+      'ex.a.t': 'THE MIND LOOKS FOR “YES”', 'ex.a.b': 'When you believe an idea, your mind automatically looks for examples that fit it. Every “yes” makes you feel closer to the truth while you are going in circles. One test that says “no” can teach you more than a hundred that say “yes”.',
+      'ex.b.t': 'THIS IS HOW YOUR FEED WORKS', 'ex.b.b': 'This is what happens with the news you follow, the accounts you read, even your opinions of people. You remember what confirms your view, forget what contradicts it, and feel that all the evidence is on your side.',
+      'ex.y': 'Out of {n} tests, only {k} could have told you that you were wrong.',
+      'who': 'In 1960, British psychologist Peter Wason created the “2-4-6” game, and in 1966 the “four-card task”. Most participants never tried an example they expected to be wrong. Wason is the one who coined the term “confirmation bias”.',
+      'ex.sum': 'If you want the truth, don’t ask: what proves I’m right? Ask: what could prove I’m wrong?',
+      'end.title': 'YOUR MIND IS NOT A JUDGE. IT IS A LAWYER DEFENDING WHAT YOU ALREADY BELIEVE.',
+      'end.y': 'You searched for confirmation, found it — and the truth was somewhere else.',
+      'end.n': 'You looked for disconfirming evidence this time. Do you do that with the opinions you love?',
+      'end.q': 'Which idea do you believe strongly… and have never looked for evidence against?'
+    }
+  },
+  steps: [
+    function (c) {
+      var r = c.screen(false);
+      r.appendChild(c.title('w.title'));
+      r.appendChild(c.T('p', 'w.hint', null, 'hint'));
+      var ins = [0, 1, 2].map(function () { return c.h('input', { type: 'number', inputmode: 'numeric', 'aria-label': 'number' }); });
+      var nums = c.h('div', { 'class': 'nums' }); ins.forEach(function (i) { nums.appendChild(i); });
+      r.appendChild(nums);
+      var log = c.h('div', { 'class': 'log', 'aria-live': 'polite' });
+      var know = c.btn('w.know', c.next, 'btn-ghost'); know.disabled = true;
+      var add = function (a, b, d, ok) {
+        var res = c.T('span', ok ? 'w.yes' : 'w.no', null, ok ? 'y' : 'n');
+        log.insertBefore(c.h('div', null, c.h('span', { text: a + ' , ' + b + ' , ' + d }), res), log.firstChild);
+      };
+      add(2, 4, 6, true);
+      var test = c.btn('w.test', function () {
+        var v = ins.map(function (i) { return i.value.trim(); });
+        if (v.some(function (x) { return x === '' || isNaN(+x); })) { c.toast(c.t('w.need')); return; }
+        var a = +v[0], b = +v[1], d = +v[2], ok = rule(a, b, d);
+        tests.push({ a: a, b: b, c: d, ok: ok });
+        add(a, b, d, ok);
+        ins.forEach(function (i) { i.value = ''; }); ins[0].focus();
+        know.disabled = false;
+      });
+      r.appendChild(c.h('div', { 'class': 'actions' }, test, know));
+      r.appendChild(log);
+    },
+    function (c) {
+      var r = c.screen(false);
+      r.appendChild(c.title('g.title'));
+      r.appendChild(c.choice(['g1', 'g2', 'g3', 'g4', 'g5'].map(function (k) { return { v: k, k: k }; }), function (v) { guess = v; c.wait(350, c.next); }));
+    },
+    function (c) {
+      var r = c.screen(false);
+      r.appendChild(c.title('c.title'));
+      r.appendChild(c.T('p', 'c.hint', null, 'hint'));
+      var box = c.choice(['A', 'K', '4', '7'].map(function (x) { return { v: x, text: x }; }), function () {}, { multi: true, grid: true });
+      var all = box.querySelectorAll('.opt'); for (var i = 0; i < all.length; i++) { all[i].style.minHeight = '96px'; all[i].style.fontSize = '2rem'; all[i].style.fontFamily = 'var(--font-display)'; all[i].style.direction = 'ltr'; }
+      r.appendChild(box);
+      r.appendChild(c.btn('see', function () { cards = box.selected(); c.next(); }));
+    }
+  ],
+  reveal: [
+    function (c) {
+      var yes = tests.filter(function (t) { return t.ok; }).length, no = tests.length - yes;
+      c.S.yes = yes; c.S.no = no;
+      var r = c.screen(false);
+      r.appendChild(c.kicker('reveal.kicker'));
+      r.appendChild(c.title('rv1.title'));
+      r.appendChild(c.T('p', guess === 'g4' ? 'rv1.right' : 'rv1.wrong', { x: { k: guess } }, 'said'));
+      r.appendChild(c.h('div', { 'class': 'stats' }, c.stat(yes, 'rv1.tests', null, no === 0), c.stat(no, 'rv1.no')));
+      r.appendChild(c.T('p', no === 0 ? 'rv1.conf' : 'rv1.good', null, 'truth'));
+      r.appendChild(c.btn('next', c.next));
+    },
+    function (c) {
+      var ok = cards.length === 2 && cards.indexOf('A') >= 0 && cards.indexOf('7') >= 0;
+      c.S.cards = ok;
+      var r = c.screen(false);
+      r.appendChild(c.kicker('reveal.kicker'));
+      r.appendChild(c.title('rv2.title'));
+      r.appendChild(c.T('p', 'rv2.you', { x: cards.join(' + ') || '—' }, 'said'));
+      r.appendChild(c.T('p', 'rv2.text', null, 'truth'));
+      r.appendChild(c.T('p', ok ? 'rv2.ok' : 'rv2.bad', null, 'said'));
+      r.appendChild(c.btn('to.explain', c.next));
+    }
+  ],
+  explain: function (c) { return [{ t: 'ex.a.t', b: 'ex.a.b', you: 'ex.y', vars: { n: tests.length, k: c.S.no } }, { t: 'ex.b.t', b: 'ex.b.b' }]; },
+  who: 'who',
+  end: function (c) { return { k: (c.S.no === 0 || !c.S.cards) ? 'end.y' : 'end.n' }; }
+});
+})();
+
+</script>
+</body>
+</html>

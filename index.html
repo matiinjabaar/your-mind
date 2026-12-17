@@ -345,11 +345,30 @@ html[dir="rtl"] .season-cta svg { transform: scaleX(-1); }
 .slots li.on { animation: none; background: var(--red); }
 .episodes { display: grid; gap: 14px; max-width: 960px; grid-template-columns: repeat(3, 1fr); margin-top: 14px; }
 @media (max-width: 560px) { .episodes { grid-template-columns: 1fr; } .ep { min-height: 0; } }
+.ep { transition: border-color .3s, background .3s; }
+.ep:hover { border-color: var(--red); background: var(--bg-2); color: var(--fg); }
+.ep:hover .ep-n { -webkit-text-stroke-color: var(--red); }
+.ep.done .ep-s { color: #4fc27a; }
+.ep .ep-s svg { color: var(--red); }
+html[dir="rtl"] .ep .ep-s svg { transform: scaleX(-1); }
 .ep { position: relative; display: flex; flex-direction: column; gap: 10px; min-height: 150px; padding: 22px; background: var(--bg); border: 1px solid var(--line); color: var(--gray); }
 .ep-n { font-family: var(--font-display); font-weight: 700; font-size: 2.4rem; line-height: 1; color: transparent; -webkit-text-stroke: 1px rgba(var(--fg-rgb), .25); }
 .ep-t { font-weight: 800; font-size: .95rem; letter-spacing: calc(.12em * var(--ts)); text-transform: uppercase; }
 .ep-s { margin-top: auto; display: inline-flex; align-items: center; gap: 8px; font-size: .78rem; font-weight: 800; letter-spacing: calc(.2em * var(--ts)); text-transform: uppercase; }
 .ep-s svg { width: 14px; height: 14px; }
+
+/* CODE */
+.code-wrap { max-width: 760px; }
+.code-row { display: flex; gap: 8px; direction: ltr; flex-wrap: wrap; margin: 34px 0 20px; }
+.code-row i { width: clamp(30px, 8vw, 58px); aspect-ratio: 3/4; border: 1px solid var(--line); display: grid; place-items: center; font-style: normal; font-family: var(--font-display); font-size: clamp(1.2rem, 4.6vw, 2.2rem); color: var(--gray); }
+.code-row i.on { border-color: var(--red); color: var(--fg); background: rgba(var(--red-rgb), .18); }
+.code-count { color: var(--gray); font-weight: 700; }
+.code-final { display: none; margin-top: 34px; padding: clamp(24px, 5vw, 44px); border: 1px solid var(--red); background: var(--bg-2); }
+.code-final.on { display: block; animation: rise 1.2s var(--ease) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
+.code-final h3 { font-size: clamp(1.6rem, 6vw, 2.6rem); margin-bottom: 14px; }
+.code-final .name { font-family: var(--font-display); font-size: clamp(2.2rem, 10vw, 4.6rem); letter-spacing: .14em; color: var(--fg); margin: 20px 0; direction: ltr; text-align: center; }
+.code-final p { color: var(--gray); line-height: 1.9; }
 
 /* HOW */
 .how-head { max-width: 900px; margin-bottom: clamp(40px, 8vw, 72px); }
@@ -461,6 +480,7 @@ html[dir="rtl"] .footer-credit { text-align: right; }
       <nav class="nav-desktop" data-i18n-aria="nav.aria" aria-label="التنقل الرئيسي">
         <a href="#about" data-i18n="nav.about">عن المشروع</a>
         <a href="#episodes" data-i18n="nav.season">الحلقات</a>
+        <a href="#code" data-i18n="nav.code">الرمز</a>
         <a href="#how" data-i18n="nav.how">كيف يعمل</a>
         <a href="#soon" data-i18n="nav.soon">قريباً</a>
       </nav>
@@ -481,8 +501,9 @@ html[dir="rtl"] .footer-credit { text-align: right; }
     <ul class="menu-list">
       <li style="--i:0"><a class="display" href="#about" data-i18n="nav.about">عن المشروع</a></li>
       <li style="--i:1"><a class="display" href="#episodes" data-i18n="nav.season">الحلقات</a></li>
-      <li style="--i:2"><a class="display" href="#how" data-i18n="nav.how">كيف يعمل</a></li>
-      <li style="--i:3"><a class="display" href="#soon" data-i18n="nav.soon">قريباً</a></li>
+      <li style="--i:2"><a class="display" href="#code" data-i18n="nav.code">الرمز</a></li>
+      <li style="--i:3"><a class="display" href="#how" data-i18n="nav.how">كيف يعمل</a></li>
+      <li style="--i:4"><a class="display" href="#soon" data-i18n="nav.soon">قريباً</a></li>
     </ul>
   </nav>
 </div>
@@ -555,9 +576,9 @@ html[dir="rtl"] .footer-credit { text-align: right; }
         <p class="eyebrow"><span class="num">02</span><span data-i18n="season.eyebrow">الحلقات</span></p>
         <h2 class="h2 display" id="season-title" data-i18n="season.heading">عشر حلقات. كل حلقة تبدأ بشكّ.</h2>
         <div class="ep-progress">
-          <span data-i18n="ep.progress">1 من 10 متاحة الآن</span>
-          <ul class="slots" aria-hidden="true">
-            <li class="on"></li><li style="--i:1"></li><li style="--i:2"></li><li style="--i:3"></li><li style="--i:4"></li>
+          <span id="ep-progress">0 / 10</span>
+          <ul class="slots" id="ep-slots" aria-hidden="true">
+            <li style="--i:0"></li><li style="--i:1"></li><li style="--i:2"></li><li style="--i:3"></li><li style="--i:4"></li>
             <li style="--i:5"></li><li style="--i:6"></li><li style="--i:7"></li><li style="--i:8"></li><li style="--i:9"></li>
           </ul>
         </div>
@@ -567,34 +588,50 @@ html[dir="rtl"] .footer-credit { text-align: right; }
         <span class="season-num" aria-hidden="true">01</span>
         <div class="season-top">
           <span class="season-kicker" data-i18n="season.kicker">الحلقة 01</span>
-          <span class="badge"><i aria-hidden="true"></i><span data-i18n="season.status">متاحة الآن</span></span>
+          <span class="badge"><i aria-hidden="true"></i><span data-i18n="season.status">ابدأ من هنا</span></span>
         </div>
-        <h3 class="season-title display" id="s1-title" data-i18n="season.title">لا تثق بما تراه</h3>
-        <p class="season-desc" data-i18n="season.desc">ثلاث تجارب قصيرة عن الرؤية والانتباه.</p>
+        <h3 class="season-title display" id="s1-title" data-i18n="ep.t1">العمى غير المرئي</h3>
+        <p class="season-desc" data-i18n="season.desc">كيف يمكن لعقلك أن يتجاهل شيئاً واضحاً أمام عينيك؟</p>
         <a class="season-cta" href="episode-01.html">
           <span data-i18n="season.cta">ابدأ الحلقة الأولى</span>
           <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><path d="M2 8h11M8 3l5 5-5 5"/></svg>
         </a>
       </article>
 
-      <ol class="episodes reveal" data-i18n-aria="ep.list" aria-label="الحلقات القادمة">
-        <li class="ep"><span class="ep-n" aria-hidden="true">02</span><span class="ep-t"><span data-i18n="ep.word">الحلقة</span> 02</span><span class="ep-s"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><rect x="3" y="7" width="10" height="7"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg><span data-i18n="ep.soon">قريباً</span></span></li>
-        <li class="ep"><span class="ep-n" aria-hidden="true">03</span><span class="ep-t"><span data-i18n="ep.word">الحلقة</span> 03</span><span class="ep-s"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><rect x="3" y="7" width="10" height="7"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg><span data-i18n="ep.soon">قريباً</span></span></li>
-        <li class="ep"><span class="ep-n" aria-hidden="true">04</span><span class="ep-t"><span data-i18n="ep.word">الحلقة</span> 04</span><span class="ep-s"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><rect x="3" y="7" width="10" height="7"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg><span data-i18n="ep.soon">قريباً</span></span></li>
-        <li class="ep"><span class="ep-n" aria-hidden="true">05</span><span class="ep-t"><span data-i18n="ep.word">الحلقة</span> 05</span><span class="ep-s"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><rect x="3" y="7" width="10" height="7"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg><span data-i18n="ep.soon">قريباً</span></span></li>
-        <li class="ep"><span class="ep-n" aria-hidden="true">06</span><span class="ep-t"><span data-i18n="ep.word">الحلقة</span> 06</span><span class="ep-s"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><rect x="3" y="7" width="10" height="7"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg><span data-i18n="ep.soon">قريباً</span></span></li>
-        <li class="ep"><span class="ep-n" aria-hidden="true">07</span><span class="ep-t"><span data-i18n="ep.word">الحلقة</span> 07</span><span class="ep-s"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><rect x="3" y="7" width="10" height="7"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg><span data-i18n="ep.soon">قريباً</span></span></li>
-        <li class="ep"><span class="ep-n" aria-hidden="true">08</span><span class="ep-t"><span data-i18n="ep.word">الحلقة</span> 08</span><span class="ep-s"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><rect x="3" y="7" width="10" height="7"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg><span data-i18n="ep.soon">قريباً</span></span></li>
-        <li class="ep"><span class="ep-n" aria-hidden="true">09</span><span class="ep-t"><span data-i18n="ep.word">الحلقة</span> 09</span><span class="ep-s"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><rect x="3" y="7" width="10" height="7"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg><span data-i18n="ep.soon">قريباً</span></span></li>
-        <li class="ep"><span class="ep-n" aria-hidden="true">10</span><span class="ep-t"><span data-i18n="ep.word">الحلقة</span> 10</span><span class="ep-s"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><rect x="3" y="7" width="10" height="7"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg><span data-i18n="ep.soon">قريباً</span></span></li>
+      <ol class="episodes reveal" data-i18n-aria="ep.list" aria-label="بقية الحلقات">
+        <li><a class="ep" href="episode-02.html" data-ep="2"><span class="ep-n" aria-hidden="true">02</span><span class="ep-t" data-i18n="ep.t2">الذاكرة الكاذبة</span><span class="ep-s"><span class="ep-st" data-i18n="ep.play">ابدأ</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8h11M8 3l5 5-5 5"/></svg></span></a></li>
+        <li><a class="ep" href="episode-03.html" data-ep="3"><span class="ep-n" aria-hidden="true">03</span><span class="ep-t" data-i18n="ep.t3">وهم الحقيقة</span><span class="ep-s"><span class="ep-st" data-i18n="ep.play">ابدأ</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8h11M8 3l5 5-5 5"/></svg></span></a></li>
+        <li><a class="ep" href="episode-04.html" data-ep="4"><span class="ep-n" aria-hidden="true">04</span><span class="ep-t" data-i18n="ep.t4">تأثير القطيع</span><span class="ep-s"><span class="ep-st" data-i18n="ep.play">ابدأ</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8h11M8 3l5 5-5 5"/></svg></span></a></li>
+        <li><a class="ep" href="episode-05.html" data-ep="5"><span class="ep-n" aria-hidden="true">05</span><span class="ep-t" data-i18n="ep.t5">خداع الثقة</span><span class="ep-s"><span class="ep-st" data-i18n="ep.play">ابدأ</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8h11M8 3l5 5-5 5"/></svg></span></a></li>
+        <li><a class="ep" href="episode-06.html" data-ep="6"><span class="ep-n" aria-hidden="true">06</span><span class="ep-t" data-i18n="ep.t6">فخ الانتباه</span><span class="ep-s"><span class="ep-st" data-i18n="ep.play">ابدأ</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8h11M8 3l5 5-5 5"/></svg></span></a></li>
+        <li><a class="ep" href="episode-07.html" data-ep="7"><span class="ep-n" aria-hidden="true">07</span><span class="ep-t" data-i18n="ep.t7">وهم السيطرة</span><span class="ep-s"><span class="ep-st" data-i18n="ep.play">ابدأ</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8h11M8 3l5 5-5 5"/></svg></span></a></li>
+        <li><a class="ep" href="episode-08.html" data-ep="8"><span class="ep-n" aria-hidden="true">08</span><span class="ep-t" data-i18n="ep.t8">تأثير التوقعات</span><span class="ep-s"><span class="ep-st" data-i18n="ep.play">ابدأ</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8h11M8 3l5 5-5 5"/></svg></span></a></li>
+        <li><a class="ep" href="episode-09.html" data-ep="9"><span class="ep-n" aria-hidden="true">09</span><span class="ep-t" data-i18n="ep.t9">التحيز التأكيدي</span><span class="ep-s"><span class="ep-st" data-i18n="ep.play">ابدأ</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8h11M8 3l5 5-5 5"/></svg></span></a></li>
+        <li><a class="ep" href="episode-10.html" data-ep="10"><span class="ep-n" aria-hidden="true">10</span><span class="ep-t" data-i18n="ep.t10">من أنت دون ذاكرتك؟</span><span class="ep-s"><span class="ep-st" data-i18n="ep.play">ابدأ</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8h11M8 3l5 5-5 5"/></svg></span></a></li>
       </ol>
+    </div>
+  </section>
+
+  <section class="section" id="code" tabindex="-1" aria-labelledby="code-title">
+    <div class="wrap code-wrap">
+      <p class="eyebrow reveal"><span class="num">03</span><span data-i18n="code.eyebrow">الرمز</span></p>
+      <h2 class="h2 display reveal" id="code-title" data-i18n="code.title">كل حلقة تخفي شظية.</h2>
+      <p class="lead muted reveal" data-i18n="code.text">عشر حلقات، عشر شظايا. حين تكتمل، ستعرف من صمّم هذه التجربة، ولماذا.</p>
+      <div class="code-row reveal" id="code-row" aria-hidden="true"></div>
+      <p class="code-count" id="code-count"></p>
+      <div class="code-final" id="code-final" aria-live="polite">
+        <h3 class="display" data-i18n="code.done.t">اكتمل الرمز.</h3>
+        <p data-i18n="code.done.p1">هذه التجربة لم تصنعها شركة ولا جامعة. صمّمها شخص واحد أراد أن يعرف: كم مرة يخدعنا عقلنا دون أن ننتبه؟</p>
+        <div class="name" lang="en">@MATINMHE</div>
+        <p data-i18n="code.done.p2">أنت الآن من القلة التي أنهت الحلقات العشر. لا تخبر أحداً بالرمز… دعهم يكتشفونه بأنفسهم.</p>
+      </div>
     </div>
   </section>
 
   <section class="section" id="how" tabindex="-1" aria-labelledby="how-title">
     <div class="wrap">
       <div class="how-head reveal">
-        <p class="eyebrow"><span class="num">03</span><span data-i18n="how.eyebrow">كيف يعمل</span></p>
+        <p class="eyebrow"><span class="num">04</span><span data-i18n="how.eyebrow">كيف يعمل</span></p>
         <h2 class="h2 display" id="how-title" data-i18n="how.title">شاهد. اختر. اكتشف.</h2>
       </div>
 
@@ -639,7 +676,7 @@ html[dir="rtl"] .footer-credit { text-align: right; }
 
   <section class="section section--alt soon" id="soon" tabindex="-1" aria-labelledby="soon-title">
     <div class="wrap">
-      <p class="eyebrow reveal"><span class="num">04</span><span data-i18n="soon.eyebrow">قريباً</span></p>
+      <p class="eyebrow reveal"><span class="num">05</span><span data-i18n="soon.eyebrow">قريباً</span></p>
       <h2 class="h2 display soon-title reveal" id="soon-title" style="--d:.08s" data-i18n="soon.title">عقلك لم يكشف كل أسراره بعد.</h2>
       <p class="soon-text reveal" style="--d:.16s" data-i18n="soon.text">هناك المزيد قيد التحضير.</p>
       <button class="btn-ghost reveal" style="--d:.24s" type="button" id="soon-btn" data-i18n="soon.btn">هل أنت مستعد؟</button>
@@ -657,6 +694,7 @@ html[dir="rtl"] .footer-credit { text-align: right; }
       <ul class="footer-links">
         <li><a href="#about" data-i18n="nav.about">عن المشروع</a></li>
         <li><a href="#episodes" data-i18n="nav.season">الحلقات</a></li>
+        <li><a href="#code" data-i18n="nav.code">الرمز</a></li>
         <li><a href="#how" data-i18n="nav.how">كيف يعمل</a></li>
         <li><a href="#soon" data-i18n="nav.soon">قريباً</a></li>
       </ul>
@@ -676,6 +714,7 @@ html[dir="rtl"] .footer-credit { text-align: right; }
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="assets/ep.js"></script>
 <script>
 (function () {
   'use strict';
@@ -709,12 +748,33 @@ html[dir="rtl"] .footer-credit { text-align: right; }
       'season.eyebrow': 'الحلقات',
       'season.heading': 'عشر حلقات. كل حلقة تبدأ بشكّ.',
       'season.kicker': 'الحلقة 01',
-      'season.status': 'متاحة الآن',
+      'season.status': 'ابدأ من هنا',
       'season.title': 'لا تثق بما تراه',
-      'season.desc': 'ثلاث تجارب قصيرة عن الرؤية والانتباه.',
+      'season.desc': 'كيف يمكن لعقلك أن يتجاهل شيئاً واضحاً أمام عينيك؟',
+      'ep.t1': 'العمى غير المرئي',
+      'ep.t2': 'الذاكرة الكاذبة',
+      'ep.t3': 'وهم الحقيقة',
+      'ep.t4': 'تأثير القطيع',
+      'ep.t5': 'خداع الثقة',
+      'ep.t6': 'فخ الانتباه',
+      'ep.t7': 'وهم السيطرة',
+      'ep.t8': 'تأثير التوقعات',
+      'ep.t9': 'التحيز التأكيدي',
+      'ep.t10': 'من أنت دون ذاكرتك؟',
+      'ep.play': 'ابدأ',
+      'ep.done': '✓ شاهدتها',
+      'ep.prog': '{n} من 10 حلقات أنهيتها',
+      'code.eyebrow': 'الرمز',
+      'code.title': 'كل حلقة تخفي شظية.',
+      'code.text': 'عشر حلقات، عشر شظايا. حين تكتمل، ستعرف من صمّم هذه التجربة، ولماذا.',
+      'code.count': '{n} من 10 شظايا',
+      'code.done.t': 'اكتمل الرمز.',
+      'code.done.p1': 'هذه التجربة لم تصنعها شركة ولا جامعة. صمّمها شخص واحد أراد أن يعرف: كم مرة يخدعنا عقلنا دون أن ننتبه؟',
+      'code.done.p2': 'أنت الآن من القلة التي أنهت الحلقات العشر. لا تخبر أحداً بالرمز… دعهم يكتشفونه بأنفسهم.',
+      'nav.code': 'الرمز',
       'ep.word': 'الحلقة',
       'ep.soon': 'قريباً',
-      'ep.list': 'الحلقات القادمة',
+      'ep.list': 'بقية الحلقات',
       'ep.progress': '1 من 10 متاحة الآن',
       'season.cta': 'ابدأ الحلقة الأولى',
       'how.eyebrow': 'كيف يعمل',
@@ -764,12 +824,33 @@ html[dir="rtl"] .footer-credit { text-align: right; }
       'season.eyebrow': 'بەش',
       'season.heading': 'دەه بەش. هەر بەشەک ب گومانەکێ دەست پێ دکەت.',
       'season.kicker': 'بەشا 01',
-      'season.status': 'نوکە بەردەستە',
+      'season.status': 'ژ ڤێرە دەست پێ بکە',
       'season.title': 'باوەری ب وی نەکە یێ تو دبینی',
-      'season.desc': 'سێ ئەزموونێن کورت ل سەر دیتن و بەرچاڤگرتنێ.',
+      'season.desc': 'چاوا مێشکێ تە دشێت تشتەکێ ئاشکەرا ل بەر چاڤێن تە پشتگوهـ بهاڤێژیت؟',
+      'ep.t1': 'کۆرەیا نەدیار',
+      'ep.t2': 'بیرهاتنا درەو',
+      'ep.t3': 'وەهما ڕاستییێ',
+      'ep.t4': 'کارتێکرنا کۆمێ',
+      'ep.t5': 'خاپاندنا باوەرییێ',
+      'ep.t6': 'داڤا بەرچاڤگرتنێ',
+      'ep.t7': 'وەهما کۆنتڕۆلێ',
+      'ep.t8': 'کارتێکرنا پێشبینیان',
+      'ep.t9': 'لایەنگیریا پشتڕاستکرنێ',
+      'ep.t10': 'تو کییی بێی بیرهاتنێن خۆ؟',
+      'ep.play': 'دەست پێ بکە',
+      'ep.done': '✓ تە دیت',
+      'ep.prog': 'تە {n} ژ 10 بەشان ب دویماهی ئینان',
+      'code.eyebrow': 'کۆد',
+      'code.title': 'هەر بەشەک پارچەیەکێ ڤەدشێریت.',
+      'code.text': 'دەه بەش، دەه پارچە. دەمێ تەمام دبیت، دێ زانی کێ ئەڤ ئەزموونە دروست کر، و بۆچی.',
+      'code.count': '{n} ژ 10 پارچان',
+      'code.done.t': 'کۆد تەمام بوو.',
+      'code.done.p1': 'ئەڤ ئەزموونە نە کۆمپانیەکێ و نە زانکۆیەکێ دروست کر. کەسەکێ تنێ دروست کر کو دڤیا بزانیت: مێشکێ مە چەند جاران مە دخاپینیت بێی کو ئەم ئاگەهدار ببین؟',
+      'code.done.p2': 'تو نوکە ژ وان کێمانی یێن هەر دەه بەش ب دویماهی ئینان. کۆدی بۆ کەسی نەبێژە… بهێلە ب خۆ بدۆزنەڤە.',
+      'nav.code': 'کۆد',
       'ep.word': 'بەشا',
       'ep.soon': 'ب زوویی',
-      'ep.list': 'بەشێن بێن',
+      'ep.list': 'بەشێن دی',
       'ep.progress': '1 ژ 10 نوکە بەردەستە',
       'season.cta': 'دەست ب بەشا ئێکێ بکە',
       'how.eyebrow': 'چاوا کار دکەت',
@@ -819,12 +900,33 @@ html[dir="rtl"] .footer-credit { text-align: right; }
       'season.eyebrow': 'EPISODES',
       'season.heading': 'TEN EPISODES. EACH ONE BEGINS WITH A DOUBT.',
       'season.kicker': 'EPISODE 01',
-      'season.status': 'AVAILABLE NOW',
+      'season.status': 'START HERE',
       'season.title': 'DON’T TRUST WHAT YOU SEE',
-      'season.desc': 'Three short experiments on sight and attention.',
+      'season.desc': 'How can your mind ignore something obvious right in front of your eyes?',
+      'ep.t1': 'INVISIBLE BLINDNESS',
+      'ep.t2': 'FALSE MEMORY',
+      'ep.t3': 'THE ILLUSION OF TRUTH',
+      'ep.t4': 'THE HERD EFFECT',
+      'ep.t5': 'THE CONFIDENCE TRAP',
+      'ep.t6': 'THE ATTENTION TRAP',
+      'ep.t7': 'THE ILLUSION OF CONTROL',
+      'ep.t8': 'THE POWER OF EXPECTATION',
+      'ep.t9': 'CONFIRMATION BIAS',
+      'ep.t10': 'WHO ARE YOU WITHOUT YOUR MEMORIES?',
+      'ep.play': 'START',
+      'ep.done': '✓ WATCHED',
+      'ep.prog': '{n} OF 10 EPISODES COMPLETED',
+      'code.eyebrow': 'THE CODE',
+      'code.title': 'EVERY EPISODE HIDES A FRAGMENT.',
+      'code.text': 'Ten episodes, ten fragments. When it is complete, you will know who built this experiment — and why.',
+      'code.count': '{n} OF 10 FRAGMENTS',
+      'code.done.t': 'THE CODE IS COMPLETE.',
+      'code.done.p1': 'This experiment wasn’t made by a company or a university. It was designed by one person who wanted to know: how often does our mind fool us without us noticing?',
+      'code.done.p2': 'You are now one of the few who finished all ten episodes. Don’t tell anyone the code… let them find it themselves.',
+      'nav.code': 'THE CODE',
       'ep.word': 'EPISODE',
       'ep.soon': 'COMING SOON',
-      'ep.list': 'Upcoming episodes',
+      'ep.list': 'The other episodes',
       'ep.progress': '1 OF 10 AVAILABLE NOW',
       'season.cta': 'START EPISODE 01',
       'how.eyebrow': 'HOW IT WORKS',
@@ -894,8 +996,29 @@ html[dir="rtl"] .footer-credit { text-align: right; }
       langBtns[b].setAttribute('aria-pressed', langBtns[b].getAttribute('data-lang') === lang ? 'true' : 'false');
     }
     syncMenuLabel();
+    paintProgress(dict);
     if (persist) { try { localStorage.setItem(STORAGE_KEY, lang); } catch (e) {} }
     if (announce) { showToast(dict['toast.lang']); }
+  }
+
+  function paintProgress(dict) {
+    var f = (window.DTYM && DTYM.frags()) || [];
+    var slots = document.querySelectorAll('#ep-slots li');
+    for (var i = 0; i < slots.length; i++) { slots[i].className = f.indexOf(i + 1) >= 0 ? 'on' : ''; }
+    document.getElementById('ep-progress').textContent = dict['ep.prog'].replace('{n}', f.length);
+    var eps = document.querySelectorAll('.ep[data-ep]');
+    for (var e = 0; e < eps.length; e++) {
+      var n = +eps[e].getAttribute('data-ep'), done = f.indexOf(n) >= 0, st = eps[e].querySelector('.ep-st');
+      eps[e].classList.toggle('done', done); st.setAttribute('data-i18n', done ? 'ep.done' : 'ep.play'); st.textContent = dict[done ? 'ep.done' : 'ep.play'];
+    }
+    var row = document.getElementById('code-row');
+    if (window.DTYM && row) {
+      row.innerHTML = '';
+      var shown = {}; f.forEach(function (n) { shown[DTYM.POS[n]] = true; });
+      for (var k = 0; k < DTYM.CODE.length; k++) { var c = document.createElement('i'); if (shown[k]) { c.className = 'on'; c.textContent = DTYM.CODE[k]; } else { c.textContent = '?'; } row.appendChild(c); }
+    }
+    document.getElementById('code-count').textContent = dict['code.count'].replace('{n}', f.length);
+    document.getElementById('code-final').classList.toggle('on', f.length >= 10);
   }
 
   for (var lb = 0; lb < langBtns.length; lb++) {
@@ -975,7 +1098,7 @@ html[dir="rtl"] .footer-credit { text-align: right; }
   }
 
   var navLinks = document.querySelectorAll('.nav-desktop a, .menu-list a');
-  var navSections = ['about', 'episodes', 'how', 'soon'];
+  var navSections = ['about', 'episodes', 'code', 'how', 'soon'];
   function markNav(id) {
     for (var i = 0; i < navLinks.length; i++) {
       if (navLinks[i].getAttribute('href') === '#' + id) { navLinks[i].setAttribute('aria-current', 'true'); }

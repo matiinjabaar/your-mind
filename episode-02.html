@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050505">
+<meta name="color-scheme" content="dark">
+<title>الحلقة 02 — الذاكرة الكاذبة — DON’T TRUST YOUR MIND</title>
+<meta name="description" content="هل تتذكر ما حدث فعلاً؟">
+<script>
+(function () {
+  var root = document.documentElement, lang = 'ar', s = null;
+  try { s = localStorage.getItem('dtym-lang'); } catch (e) {}
+  if (s === 'ar' || s === 'ku' || s === 'en') { lang = s; }
+  root.lang = lang; root.dir = lang === 'en' ? 'ltr' : 'rtl'; root.className += ' js';
+})();
+</script>
+<link rel="stylesheet" href="assets/ep.css">
+</head>
+<body>
+<noscript><p style="padding:40px;text-align:center">هذه الحلقة تحتاج JavaScript.</p></noscript>
+<script src="assets/ep.js"></script>
+<script>
+/* EPISODE 02 — FALSE MEMORY */
+(function () {
+var WORDS = {
+  ar: ['سرير', 'راحة', 'تعب', 'حلم', 'وسادة', 'ليل', 'نعاس', 'غطاء', 'شخير', 'استيقاظ', 'بطانية', 'هدوء'],
+  ku: ['جهـ', 'بێهنڤەدان', 'وەستیان', 'خەون', 'بالیف', 'شەڤ', 'خەوالوو', 'لحێف', 'خرخر', 'هشیاربوون', 'بەتانی', 'ئارامی'],
+  en: ['BED', 'REST', 'TIRED', 'DREAM', 'PILLOW', 'NIGHT', 'DROWSY', 'COVER', 'SNORE', 'AWAKE', 'BLANKET', 'QUIET']
+};
+/* recognition list: index into WORDS for shown ones, or a key */
+var TEST = [
+  { id: 'w0', shown: true }, { id: 'lure', shown: false }, { id: 'w4', shown: true }, { id: 'car', shown: false },
+  { id: 'w3', shown: true }, { id: 'apple', shown: false }, { id: 'w8', shown: true }, { id: 'door', shown: false }
+];
+var SCENE = '<svg viewBox="0 0 320 240" role="img" aria-label="desk">' +
+  '<rect x="0" y="0" width="320" height="240" fill="#0b0b0b"/>' +
+  '<rect x="20" y="170" width="280" height="10" fill="#2a2a2a"/>' +
+  '<rect x="40" y="180" width="8" height="55" fill="#2a2a2a"/><rect x="272" y="180" width="8" height="55" fill="#2a2a2a"/>' +
+  '<rect x="110" y="100" width="100" height="64" fill="#1a1a1a" stroke="#F5F5F5" stroke-width="2"/>' +
+  '<rect x="96" y="164" width="128" height="6" fill="#F5F5F5"/>' +
+  '<path d="M60 170 L60 110 L90 80" stroke="#858585" stroke-width="3" fill="none"/><path d="M78 72 L106 92 L92 100 Z" fill="#858585"/>' +
+  '<rect x="232" y="150" width="24" height="20" fill="#5a3a24"/><path d="M244 150 C230 120 236 110 244 100 C252 110 258 120 244 150" fill="#2c8a4b"/><path d="M244 150 C262 130 270 128 272 118" stroke="#2c8a4b" stroke-width="4" fill="none"/>' +
+  '<rect x="262" y="146" width="30" height="8" fill="#B51224"/><rect x="264" y="154" width="28" height="8" fill="#858585"/><rect x="261" y="162" width="32" height="8" fill="#F5F5F5"/>' +
+  '<circle cx="160" cy="40" r="22" fill="none" stroke="#F5F5F5" stroke-width="2"/><path d="M160 40 V26 M160 40 H170" stroke="#F5F5F5" stroke-width="2"/>' +
+  '</svg>';
+
+function w(c, i) { return WORDS[c.lang()][i]; }
+
+DTYM.run({
+  n: 2,
+  i18n: {
+    ar: {
+      'intro.title': 'هل تتذكر ما حدث فعلاً، أم ما أقنعك عقلك بأنه حدث؟',
+      'intro.text': 'تجربتان عن الذاكرة. ستحفظ، ثم ستتذكر. يبدو سهلاً.',
+      'm.title': 'احفظ هذه الكلمات', 'm.hint': 'ستظهر 12 كلمة، واحدة بعد الأخرى. لا تكتب شيئاً، فقط احفظ.', 'm.go': 'أنا مستعد',
+      'd.title': 'سؤال سريع قبل أن نكمل', 'd.q': 'كم يساوي 7 × 8؟',
+      'r.title': 'أي هذه الكلمات ظهرت في القائمة؟', 'r.hint': 'اختر كل الكلمات التي أنت متأكد أنك رأيتها.',
+      'x.lure': 'نوم', 'x.car': 'سيارة', 'x.apple': 'تفاحة', 'x.door': 'باب',
+      'p.title': 'انظر إلى هذا المكتب', 'p.hint': 'لديك 6 ثوانٍ.',
+      'p.q': 'ما لون الكوب الذي كان بجانب الحاسوب؟',
+      'p.red': 'أحمر', 'p.white': 'أبيض', 'p.blue': 'أزرق', 'p.none': 'لم يكن هناك كوب',
+      'rv1.title': 'كلمة «نوم» لم تظهر أبداً', 'rv1.yes': 'لكنك اخترتها. عقلك صنعها، ثم أقنعك أنك رأيتها.',
+      'rv1.no': 'لم تخترها. عقلك قاوم هذه المرة، لكن أغلب الناس يختارونها.',
+      'rv1.list': 'هذه كانت القائمة كاملة:',
+      'rv2.title': 'لم يكن هناك كوب أصلاً', 'rv2.fooled': 'أجبت: {x}. السؤال وحده زرع الكوب في ذاكرتك.',
+      'rv2.ok': 'أجبت أنه لم يكن هناك كوب. لم يستطع السؤال أن يخدعك.',
+      'ex.a.t': 'عقلك يملأ الفراغات', 'ex.a.b': 'كل الكلمات كانت مرتبطة بالنوم، فشعر عقلك بـ«الفكرة» وأضاف الكلمة الأقرب إليها. الذاكرة لا تحفظ ما حدث بالضبط، بل تحفظ المعنى ثم تعيد بناء التفاصيل.',
+      'ex.a.y': 'وقد اخترت «نوم» وأنت متأكد.', 'ex.a.n': 'لم تقع في الفخ، لكنك على الأغلب شعرت أن «نوم» مألوفة.',
+      'ex.b.t': 'السؤال يغيّر الذكرى', 'ex.b.b': 'حين سألناك عن «لون الكوب» افترض السؤال وجوده. عقلك لم يرفض الافتراض، بل رسم كوباً ولوّنه. هذا ما يحدث في التحقيقات والشهادات حين يكون السؤال موجِّهاً.',
+      'ex.b.y': 'وقد أعطيت الكوب لوناً.', 'ex.b.n': 'رفضت الافتراض، وهذا نادر.',
+      'who': 'عام 1974 عرضت عالمة النفس إليزابيث لوفتس على أشخاص فيديو حادث سيارة. حين سألت: «ما سرعة السيارتين عندما تحطّمتا؟» تذكّر كثيرون زجاجاً مكسوراً لم يكن موجوداً. وعام 1995 أعاد هنري روديغر وكاثلين ماكديرموت اكتشاف تجربة قائمة الكلمات التي جرّبتها الآن.',
+      'ex.sum': 'الذاكرة ليست تسجيلاً تعيد تشغيله. كل مرة تتذكر، يعيد عقلك بناء القصة من جديد.',
+      'end.title': 'الذاكرة لا تُستعاد. إنها تُبنى من جديد.',
+      'end.0': 'لم يخدعك عقلك هذه المرة. لكن هل أنت متأكد من ذكرياتك الأقدم؟',
+      'end.1': 'زرع عقلك ذكرى واحدة لم تحدث، في أقل من دقيقة.',
+      'end.2': 'زرع عقلك ذكريين لم تحدثا، في أقل من دقيقة. تخيّل ما يفعله في سنوات.',
+      'end.q': 'ما الذكرى التي أنت متأكد منها تماماً… وقد لا تكون حدثت كما تتذكرها؟'
+    },
+    ku: {
+      'intro.title': 'تو تشتێ ب ڕاستی چێبووی بیر دئینی، یان ئەوێ مێشکێ تە تو پێ قایل کری؟',
+      'intro.text': 'دوو ئەزموون ل سەر بیرهاتنێ. دێ ل بیرا خۆ گری، پاشی دێ بیر ئینی. ب ساناهی دیار دبیت.',
+      'm.title': 'ڤان پەیڤان ل بیرا خۆ بگرە', 'm.hint': '12 پەیڤ دێ دیار بن، ئێک ل دویڤ ئێکێ. چ نەنڤیسە، تنێ ل بیرا خۆ بگرە.', 'm.go': 'ئەز ئامادەمە',
+      'd.title': 'پسیارەکا بلەز بەری بەردەوام ببین', 'd.q': '7 × 8 دبیتە چەند؟',
+      'r.title': 'کیژ ژ ڤان پەیڤان د لیستێ دا دیار بوون؟', 'r.hint': 'هەمی ئەو پەیڤێن تو پشتڕاستی تە دیتین هەلبژێرە.',
+      'x.lure': 'خەو', 'x.car': 'ترومبێل', 'x.apple': 'سێڤ', 'x.door': 'دەرگەهـ',
+      'p.title': 'سەیرێ ڤێ مێزێ بکە', 'p.hint': '6 چرکە تە هەنە.',
+      'p.q': 'ڕەنگێ وێ پەرداغێ ل تەنیشت کۆمپیوتەری چ بوو؟',
+      'p.red': 'سۆر', 'p.white': 'سپی', 'p.blue': 'شین', 'p.none': 'چ پەرداغ لێ نەبوو',
+      'rv1.title': 'پەیڤا «خەو» قەت دیار نەبوو', 'rv1.yes': 'بەلێ تە هەلبژارت. مێشکێ تە ئەو دروست کر، پاشی تو قایل کری کو تە دیتییە.',
+      'rv1.no': 'تە هەلنەبژارت. ڤێ جارێ مێشکێ تە بەرگری کر، بەلێ پترییا خەلکی وێ هەلدبژێرن.',
+      'rv1.list': 'ئەڤە لیستا تەمام بوو:',
+      'rv2.title': 'قەت چ پەرداغ لێ نەبوو', 'rv2.fooled': 'تە گوت: {x}. تنێ پسیارێ پەرداغ د بیرا تە دا چاند.',
+      'rv2.ok': 'تە گوت چ پەرداغ لێ نەبوو. پسیارێ نەشیا تە بخاپینیت.',
+      'ex.a.t': 'مێشکێ تە ڤالاهییان پڕ دکەت', 'ex.a.b': 'هەمی پەیڤ ب خەوێ ڤە گرێدای بوون، لەوا مێشکێ تە «بیرۆکە» هەست پێ کر و نێزیکترین پەیڤ زێدە کر. بیرهاتن تشتێ چێبووی ب درستی ناپارێزیت، ئەو واتایێ دپارێزیت و پاشی هوورگلییان دووبارە ئاڤا دکەت.',
+      'ex.a.y': 'و تە «خەو» ب پشتڕاستی هەلبژارت.', 'ex.a.n': 'تو نەکەفتییە داڤێ، بەلێ ب گەلەک ئەگەری «خەو» بۆ تە نیاس بوو.',
+      'ex.b.t': 'پسیار بیرهاتنێ دگوهۆڕیت', 'ex.b.b': 'دەمێ مە پسیار ژ «ڕەنگێ پەرداغێ» کری، پسیارێ هەبوونا وێ پشتڕاست کر. مێشکێ تە ئەو پێشبینی ڕەد نەکر، بەلکو پەرداغەک کێشا و ڕەنگ کر. ئەڤە د لێکۆلینان و شاهدییان دا چێدبیت دەمێ پسیار ئاراستەکەر بیت.',
+      'ex.b.y': 'و تە ڕەنگەک دا پەرداغێ.', 'ex.b.n': 'تە ئەو پێشبینی ڕەد کر، و ئەڤە کێمە.',
+      'who': 'ل سالا 1974، زانایا دەروونی ئێلیزابێس لۆفتس ڤیدیۆیەکا ڕوودانا ترومبێلێ نیشا خەلکی دا. دەمێ پسیار کری: «لەزا هەردوو ترومبێلان چەند بوو دەمێ هەڤدوو شکاندین؟» گەلەکان شیشەیێ شکەستی بیر هاتن کو نەبوو. ل سالا 1995 هێنری ڕۆدیگەر و کاسلین ماکدێرمۆت ئەزموونا لیستا پەیڤان دووبارە دیت.',
+      'ex.sum': 'بیرهاتن تۆمارەک نینە تو دووبارە لێ بدەی. هەر جارەکا تو بیر دئینی، مێشکێ تە چیرۆکێ ژ نوو ئاڤا دکەت.',
+      'end.title': 'بیرهاتن ناهێتە ڤەگەڕاندن. ژ نوو دهێتە ئاڤاکرن.',
+      'end.0': 'ڤێ جارێ مێشکێ تە تو نەخاپاندی. بەلێ تو ژ بیرهاتنێن خۆ یێن کەڤنتر پشتڕاستی؟',
+      'end.1': 'مێشکێ تە بیرهاتنەک یا نەبووی چاند، د کێمتر ژ خولەکەکێ دا.',
+      'end.2': 'مێشکێ تە دوو بیرهاتنێن نەبووی چاندن، د کێمتر ژ خولەکەکێ دا. هزر بکە د سالان دا چ دکەت.',
+      'end.q': 'کیژ بیرهاتن هەیە تو تەمام ژێ پشتڕاستی… و بەلکی نە وەسا چێبوو وەکی تو بیر دئینی؟'
+    },
+    en: {
+      'intro.title': 'DO YOU REMEMBER WHAT HAPPENED, OR WHAT YOUR MIND CONVINCED YOU HAPPENED?',
+      'intro.text': 'Two memory experiments. You memorise, then you remember. Sounds easy.',
+      'm.title': 'MEMORISE THESE WORDS', 'm.hint': '12 words will appear, one after another. Don’t write anything down. Just remember.', 'm.go': 'I’M READY',
+      'd.title': 'A QUICK QUESTION BEFORE WE GO ON', 'd.q': 'What is 7 × 8?',
+      'r.title': 'WHICH OF THESE WORDS WERE IN THE LIST?', 'r.hint': 'Select every word you are sure you saw.',
+      'x.lure': 'SLEEP', 'x.car': 'CAR', 'x.apple': 'APPLE', 'x.door': 'DOOR',
+      'p.title': 'LOOK AT THIS DESK', 'p.hint': 'You have 6 seconds.',
+      'p.q': 'What colour was the cup next to the laptop?',
+      'p.red': 'Red', 'p.white': 'White', 'p.blue': 'Blue', 'p.none': 'There was no cup',
+      'rv1.title': 'THE WORD “SLEEP” NEVER APPEARED', 'rv1.yes': 'But you picked it. Your mind made it up, then convinced you that you saw it.',
+      'rv1.no': 'You didn’t pick it. Your mind resisted this time, but most people pick it.',
+      'rv1.list': 'This was the full list:',
+      'rv2.title': 'THERE WAS NO CUP AT ALL', 'rv2.fooled': 'You answered: {x}. The question alone planted the cup in your memory.',
+      'rv2.ok': 'You said there was no cup. The question could not fool you.',
+      'ex.a.t': 'YOUR MIND FILLS THE GAPS', 'ex.a.b': 'Every word was linked to sleep, so your mind sensed the “theme” and added the word closest to it. Memory doesn’t store exactly what happened; it stores the meaning and then rebuilds the details.',
+      'ex.a.y': 'And you picked “sleep” with confidence.', 'ex.a.n': 'You avoided the trap, but “sleep” probably felt familiar.',
+      'ex.b.t': 'THE QUESTION CHANGES THE MEMORY', 'ex.b.b': 'When we asked about “the colour of the cup”, the question assumed the cup existed. Your mind didn’t reject that assumption; it drew a cup and coloured it. This is what happens in interrogations and witness statements when questions are leading.',
+      'ex.b.y': 'And you gave the cup a colour.', 'ex.b.n': 'You rejected the assumption — that is rare.',
+      'who': 'In 1974, psychologist Elizabeth Loftus showed people a video of a car accident. When she asked “How fast were the cars going when they smashed into each other?”, many remembered broken glass that was never there. In 1995, Henry Roediger and Kathleen McDermott revived the word-list experiment you just did.',
+      'ex.sum': 'Memory is not a recording you replay. Every time you remember, your mind rebuilds the story from scratch.',
+      'end.title': 'MEMORIES ARE NOT RETRIEVED. THEY ARE REBUILT.',
+      'end.0': 'Your mind didn’t fool you this time. But are you sure about your older memories?',
+      'end.1': 'Your mind planted one memory that never happened, in under a minute.',
+      'end.2': 'Your mind planted two memories that never happened, in under a minute. Imagine what it does over years.',
+      'end.q': 'Which memory are you completely sure of… that may not have happened the way you remember it?'
+    }
+  },
+  steps: [
+    function (c) {
+      var r = c.screen(true);
+      r.appendChild(c.title('m.title'));
+      r.appendChild(c.T('p', 'm.hint', null, 'hint'));
+      var word = c.h('div', { 'class': 'big-word', 'aria-live': 'polite' });
+      var go = c.btn('m.go', function () {
+        go.hidden = true; var i = 0;
+        (function show() {
+          if (i >= 12) { word.textContent = ''; c.wait(500, c.next); return; }
+          word.textContent = w(c, i); i++;
+          c.wait(1400, show);
+        })();
+      });
+      r.appendChild(word); r.appendChild(go);
+    },
+    function (c) {
+      var r = c.screen(false);
+      r.appendChild(c.title('d.title'));
+      r.appendChild(c.T('p', 'd.q', null, 'lead'));
+      r.appendChild(c.choice([{ v: 54, text: '54' }, { v: 56, text: '56' }, { v: 63, text: '63' }, { v: 48, text: '48' }], function () { c.wait(350, c.next); }, { grid: true }));
+    },
+    function (c) {
+      var r = c.screen(false);
+      r.appendChild(c.title('r.title'));
+      r.appendChild(c.T('p', 'r.hint', null, 'hint'));
+      var opts = TEST.map(function (it) {
+        return it.id.charAt(0) === 'w' ? { v: it.id, text: w(c, +it.id.slice(1)) } : { v: it.id, k: 'x.' + it.id };
+      });
+      var box = c.choice(opts, function () {}, { multi: true, grid: true });
+      r.appendChild(box);
+      r.appendChild(c.btn('next', function () { c.S.picked = box.selected(); c.S.lure = c.S.picked.indexOf('lure') >= 0; c.next(); }));
+    },
+    function (c) {
+      var r = c.screen(true);
+      r.appendChild(c.title('p.title'));
+      r.appendChild(c.T('p', 'p.hint', null, 'hint'));
+      var art = c.h('div', { 'class': 'art', style: 'aspect-ratio:4/3;max-width:420px', html: SCENE });
+      r.appendChild(art);
+      var bar = c.h('div', { 'class': 'tbar' }, c.h('i')); r.appendChild(bar);
+      var t0 = 0;
+      c.loop(function (dt) { t0 += dt; bar.firstChild.style.transform = 'scaleX(' + Math.min(1, t0 / 6) + ')'; if (t0 >= 6) { c.next(); return false; } });
+    },
+    function (c) {
+      var r = c.screen(false);
+      r.appendChild(c.title('p.q'));
+      var nb = c.btn('see', c.next); nb.disabled = true;
+      r.appendChild(c.choice([{ v: 'red', k: 'p.red' }, { v: 'white', k: 'p.white' }, { v: 'blue', k: 'p.blue' }, { v: 'none', k: 'p.none' }],
+        function (v) { c.S.cup = v; nb.disabled = false; }));
+      r.appendChild(nb);
+    }
+  ],
+  reveal: [
+    function (c) {
+      var r = c.screen(false);
+      r.appendChild(c.kicker('reveal.kicker'));
+      r.appendChild(c.title('rv1.title'));
+      r.appendChild(c.T('p', c.S.lure ? 'rv1.yes' : 'rv1.no', null, 'truth'));
+      r.appendChild(c.T('p', 'rv1.list', null, 'said'));
+      var list = c.h('div', { 'class': 'opts grid2', style: 'margin-top:12px' });
+      for (var i = 0; i < 12; i++) { list.appendChild(c.h('div', { 'class': 'opt', style: 'display:flex;align-items:center', text: w(c, i) })); }
+      r.appendChild(list);
+      r.appendChild(c.btn('next', c.next));
+    },
+    function (c) {
+      var r = c.screen(false);
+      r.appendChild(c.kicker('reveal.kicker'));
+      r.appendChild(c.title('rv2.title'));
+      r.appendChild(c.h('div', { 'class': 'art', style: 'aspect-ratio:4/3;max-width:420px', html: SCENE }));
+      if (c.S.cup === 'none') { r.appendChild(c.T('p', 'rv2.ok', null, 'truth')); }
+      else { r.appendChild(c.T('p', 'rv2.fooled', { x: { k: 'p.' + c.S.cup } }, 'truth')); }
+      r.appendChild(c.btn('to.explain', c.next));
+    }
+  ],
+  explain: function (c) {
+    return [
+      { t: 'ex.a.t', b: 'ex.a.b', you: c.S.lure ? 'ex.a.y' : 'ex.a.n' },
+      { t: 'ex.b.t', b: 'ex.b.b', you: c.S.cup !== 'none' ? 'ex.b.y' : 'ex.b.n' }
+    ];
+  },
+  who: 'who',
+  end: function (c) { var n = (c.S.lure ? 1 : 0) + (c.S.cup !== 'none' ? 1 : 0); return { k: 'end.' + n }; }
+});
+})();
+
+</script>
+</body>
+</html>
