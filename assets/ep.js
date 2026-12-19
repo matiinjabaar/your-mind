@@ -67,7 +67,7 @@
   /* ---------- optional: send an answer to the creator (Google Form) ----------
      Fill FORM.action and the three entry ids from the form's pre-filled link.
      While action is empty, the send button is not shown at all. */
-  var FORM = { action: '', ep: '', q: '', a: '' };
+  var FORM = { action: 'https://docs.google.com/forms/d/e/1FAIpQLSeWjkxJOjgKL-hRE9lnUsPt3eFmTVoUA-z5iZhlc7Dx5nJD7g/formResponse', ep: 'entry.1724847112', q: 'entry.762273489', a: 'entry.297236014' };
   var SEND = {
     ar: { btn: 'أرسل جوابك إلى صاحب المشروع', note: 'بدون اسمك. صاحب المشروع يقرأ كل الأجوبة دون أن يعرف هويتك.', empty: 'اكتب جوابك أولاً.', ok: 'وصل جوابك. شكراً لأنك فكّرت.', fail: 'لم يُرسل الجواب. تحقّق من الإنترنت وحاول مرة أخرى.' },
     ku: { btn: 'بەرسڤا خۆ بۆ خودانێ پرۆژەی بفرێکە', note: 'بێی ناڤێ تە. خودانێ پرۆژەی هەمی بەرسڤان دخوینیت بێی کو بزانیت تو کیی.', empty: 'پێشی بەرسڤا خۆ بنڤیسە.', ok: 'بەرسڤا تە گەهشت. سوپاس کو تە هزر کر.', fail: 'بەرسڤ نەهاتە فرێکرن. ئینتەرنێتێ پشکنە و دووبارە هەول بدە.' },
