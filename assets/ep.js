@@ -527,15 +527,15 @@
     ar: { k: 'قيّم التجربة', q: 'كم نجمة تعطي «لا تثق بعقلك»؟', ph: 'رأيك في الموقع (اختياري)…', send: 'أرسل التقييم',
       pick: 'اختر عدد النجوم أولاً.', ok: 'شكراً! وصل تقييمك.', done: 'قيّمت الموقع بـ {s} من 5. شكراً لك.', fail: 'لم يُرسل. تحقّق من الإنترنت.',
       note: 'بدون اسمك. قد يظهر رأيك هنا للجميع بعد أن يراجعه صاحب المشروع.',
-      avg: '{a} من 5 · {n} تقييم', none: 'كن أول من يقيّم.', say: 'ماذا يقول الناس', star: '{n} نجوم' },
+      avg: '{a} من 5 · {n} تقييم', none: 'كن أول من يقيّم.', say: 'ماذا يقول الناس', more: 'عرض المزيد ({n})', star: '{n} نجوم' },
     ku: { k: 'ئەزموونێ هەلسەنگینە', q: 'تو چەند ستێران ددەیە «باوەریێ ب مێشکێ خۆ نەکە»؟', ph: 'بۆچوونا تە (نە پێدڤییە)…', send: 'هەلسەنگاندنێ بفرێکە',
       pick: 'پێشی ژمارا ستێران هەلبژێرە.', ok: 'سوپاس! هەلسەنگاندنا تە گەهشت.', done: 'تە {s} ژ 5 دا. سوپاس.', fail: 'نەهاتە فرێکرن. ئینتەرنێتێ پشکنە.',
       note: 'بێی ناڤێ تە. بۆچوونا تە دبیت پشتی پێداچوونا خودانێ پرۆژەی بۆ هەمیان دیار ببیت.',
-      avg: '{a} ژ 5 · {n} هەلسەنگاندن', none: 'ببە ئێکەم کەس کو هەلدسەنگینیت.', say: 'خەلک چ دبێژن', star: '{n} ستێر' },
+      avg: '{a} ژ 5 · {n} هەلسەنگاندن', none: 'ببە ئێکەم کەس کو هەلدسەنگینیت.', say: 'خەلک چ دبێژن', more: 'زێدەتر ببینە ({n})', star: '{n} ستێر' },
     en: { k: 'RATE THE EXPERIENCE', q: 'How many stars for “Don’t Trust Your Mind”?', ph: 'Your opinion (optional)…', send: 'SEND RATING',
       pick: 'Pick the stars first.', ok: 'Thank you! Your rating arrived.', done: 'You gave {s} of 5. Thank you.', fail: 'Not sent. Check your connection.',
       note: 'Without your name. Your opinion may appear here for everyone after the creator reviews it.',
-      avg: '{a} of 5 · {n} ratings', none: 'Be the first to rate.', say: 'WHAT PEOPLE SAY', star: '{n} stars' }
+      avg: '{a} of 5 · {n} ratings', none: 'Be the first to rate.', say: 'WHAT PEOPLE SAY', more: 'SHOW MORE ({n})', star: '{n} stars' }
   };
   function rt(k, v) { var s = (RX[xl()] || RX.ar)[k]; return v ? s.replace(/\{(\w+)\}/g, function (_, n) { return v[n] !== undefined ? v[n] : ''; }) : s; }
   var RKEY = 'dtym-rated';
@@ -614,10 +614,19 @@
     into.appendChild(k); into.appendChild(avg); into.appendChild(list);
     starsLine(avg);
     data(function (d) {
-      d.say.slice(0, 12).forEach(function (r) {
+      d.say.forEach(function (r, i) {
         var c = xe('blockquote'), s = xe('span', 'stars-sm', '★★★★★'.slice(0, Math.round(r.s))), p = xe('p', '', r.t);
-        p.dir = 'auto'; c.appendChild(s); c.appendChild(p); list.appendChild(c);
+        p.dir = 'auto'; c.appendChild(s); c.appendChild(p); if (i >= 3) { c.hidden = true; } list.appendChild(c);
       });
+      if (d.say.length > 3) {
+        var more = xe('button', 'btn-ghost rev-more'); more.type = 'button';
+        painted(function () { more.textContent = rt('more', { n: d.say.length - 3 }); });
+        more.addEventListener('click', function () {
+          var h = list.querySelectorAll('blockquote[hidden]'); for (var i = 0; i < h.length; i++) { h[i].hidden = false; }
+          more.remove(); if (h[0]) { h[0].setAttribute('tabindex', '-1'); h[0].focus(); }
+        });
+        into.appendChild(more);
+      }
     });
   };
 
