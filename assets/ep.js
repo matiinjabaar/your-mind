@@ -520,7 +520,8 @@
   var RATE = {
     action: 'https://docs.google.com/forms/d/e/1FAIpQLSe38BX-5vWU6_rMaGdrMlKZYpMdfqbrUseEBUGwzfrEs87hSA/formResponse',
     stars: 'entry.1140204', text: 'entry.1745611771',
-    sheet: 'https://docs.google.com/spreadsheets/d/1Sc1wn30TKMwsRz7PZlnZIDh0QEd2j_HwciF9LiAwOgk/gviz/tq'
+    /* only the approved sheet is published: column A = stars, B = opinion (empty unless approved) */
+    pub: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRPZdP-6BjIKyBqKEvfRukX2ncJh2IL_lFrr5kfPFS1TxXk20sV7-QhGmSCQ6ERuuuKY8jFkn8SosAa/pub?gid=1861782739&single=true&output=csv'
   };
   var RX = {
     ar: { k: 'قيّم التجربة', q: 'كم نجمة تعطي «لا تثق بعقلك»؟', ph: 'رأيك في الموقع (اختياري)…', send: 'أرسل التقييم',
@@ -539,26 +540,36 @@
   function rt(k, v) { var s = (RX[xl()] || RX.ar)[k]; return v ? s.replace(/\{(\w+)\}/g, function (_, n) { return v[n] !== undefined ? v[n] : ''; }) : s; }
   var RKEY = 'dtym-rated';
 
-  /* read the sheet with a JSONP call (works from any page, no server) */
-  var jn = 0;
-  function query(tq, cb) {
-    var name = '__dtymq' + (++jn), s = document.createElement('script');
-    window[name] = function (r) { try { cb(r && r.table ? r.table.rows.map(function (row) { return row.c.map(function (c) { return c ? c.v : null; }); }) : []); } finally { delete window[name]; s.remove(); } };
-    s.onerror = function () { delete window[name]; s.remove(); cb(null); };
-    s.src = RATE.sheet + '?tqx=responseHandler:' + name + '&tq=' + encodeURIComponent(tq);
-    document.head.appendChild(s);
+  /* read the published sheet (CSV) once per page */
+  function csv(t) {
+    var rows = [], row = [], f = '', q = false;
+    for (var i = 0; i < t.length; i++) {
+      var c = t[i];
+      if (q) { if (c === '"') { if (t[i + 1] === '"') { f += '"'; i++; } else { q = false; } } else { f += c; } }
+      else if (c === '"') { q = true; } else if (c === ',') { row.push(f); f = ''; }
+      else if (c === '\n' || c === '\r') { if (c === '\r' && t[i + 1] === '\n') { i++; } row.push(f); rows.push(row); row = []; f = ''; }
+      else { f += c; }
+    }
+    if (f || row.length) { row.push(f); rows.push(row); }
+    return rows;
   }
-  var statsCache = null, statsWait = [];
-  function stats(cb) {
-    if (statsCache) { return cb(statsCache); }
-    statsWait.push(cb); if (statsWait.length > 1) { return; }
-    query('select B', function (rows) {
-      var n = 0, sum = 0;
-      (rows || []).forEach(function (r) { var v = parseFloat(String(r[0]).replace(/[٠-٩]/g, function (d) { return d.charCodeAt(0) - 1632; })); if (v >= 1 && v <= 5) { n++; sum += v; } });
-      statsCache = { n: n, avg: n ? Math.round(sum / n * 10) / 10 : 0 };
-      statsWait.forEach(function (f) { f(statsCache); }); statsWait = [];
-    });
+  var dataCache = null, dataWait = [];
+  function data(cb) {
+    if (dataCache) { return cb(dataCache); }
+    dataWait.push(cb); if (dataWait.length > 1) { return; }
+    var done = function (rows) {
+      var n = 0, sum = 0, say = [];
+      rows.forEach(function (r) {
+        var v = parseFloat(String(r[0] || '').replace(/[\u0660-\u0669]/g, function (d) { return d.charCodeAt(0) - 1632; }));
+        if (!(v >= 1 && v <= 5)) { return; }
+        n++; sum += v; var o = String(r[1] || '').trim(); if (o) { say.push({ s: v, t: o }); }
+      });
+      dataCache = { n: n, avg: n ? Math.round(sum / n * 10) / 10 : 0, say: say.reverse() };
+      dataWait.forEach(function (f) { f(dataCache); }); dataWait = [];
+    };
+    fetch(RATE.pub + '&t=' + Math.floor(Date.now() / 60000)).then(function (r) { return r.text(); }).then(function (t) { done(csv(t)); }).catch(function () { done([]); });
   }
+  function stats(cb) { data(cb); }
   function starsLine(el) {
     stats(function (s) { painted(function () { el.textContent = s.n ? '★ ' + rt('avg', { a: s.avg, n: s.n }) : rt('none'); }); });
   }
@@ -588,7 +599,7 @@
       var body = new URLSearchParams(); body.append(RATE.stars, String(pick)); if (ta.value.trim()) { body.append(RATE.text, ta.value.trim()); }
       fetch(RATE.action, { method: 'POST', mode: 'no-cors', body: body }).then(function () {
         prev = { s: pick }; try { localStorage.setItem(RKEY, JSON.stringify(prev)); } catch (e) {}
-        statsCache = null; paint(); note.textContent = rt('ok');
+        dataCache = null; paint(); note.textContent = rt('ok');
       }).catch(function () { send.disabled = false; note.textContent = rt('fail'); });
     });
     [k, q, row, avg, ta, send, note].forEach(function (e) { box.appendChild(e); });
@@ -602,10 +613,9 @@
     painted(function () { k.textContent = rt('say'); });
     into.appendChild(k); into.appendChild(avg); into.appendChild(list);
     starsLine(avg);
-    query('select C, B where D is not null and C is not null order by A desc limit 12', function (rows) {
-      (rows || []).forEach(function (r) {
-        var st = parseFloat(r[1]); if (!(st >= 1 && st <= 5) || !String(r[0]).trim()) { return; }
-        var c = xe('blockquote'), s = xe('span', 'stars-sm', '★★★★★'.slice(0, Math.round(st))), p = xe('p', '', String(r[0]).trim());
+    data(function (d) {
+      d.say.slice(0, 12).forEach(function (r) {
+        var c = xe('blockquote'), s = xe('span', 'stars-sm', '★★★★★'.slice(0, Math.round(r.s))), p = xe('p', '', r.t);
         p.dir = 'auto'; c.appendChild(s); c.appendChild(p); list.appendChild(c);
       });
     });
