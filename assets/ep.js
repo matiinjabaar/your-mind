@@ -22,7 +22,7 @@
       'ex.title': 'ماذا حدث في عقلك؟', 'who.k': 'من اكتشف هذا؟',
       'note': 'تجربة توعوية وترفيهية، وليست اختباراً علمياً ولا تشخيصاً نفسياً.',
       'end.kicker': 'الخلاصة', 'reveal.kicker': 'المفاجأة',
-      'share.ph': 'اكتب جوابك هنا… لن يراه أحد إلا إذا شاركته.',
+      'share.ph': 'اكتب جوابك هنا…',
       'share.btn': 'شارك السؤال مع صديق', 'copied': 'تم النسخ. أرسله لمن تثق بعقله.',
       'share.text': 'سؤال من «لا تثق بعقلك»: {q}',
       'next.ep': 'الحلقة التالية: {t}', 'home': 'العودة إلى الرئيسية', 'restart': 'أعد التجربة',
@@ -35,7 +35,7 @@
       'ex.title': 'د مێشکێ تە دا چ چێبوو؟', 'who.k': 'کێ ئەڤە دیت؟',
       'note': 'ئەڤە ئەزموونەکا ڤێرکرنێ و ڕابواردنێیە، نە تاقیکرنەکا زانستییە و نە دەستنیشانکرنەکا دەروونییە.',
       'end.kicker': 'کورتی', 'reveal.kicker': 'سەرسوڕمان',
-      'share.ph': 'بەرسڤا خۆ ل ڤێرە بنڤیسە… کەس نابینیت هەتا تو بەلاڤ نەکەی.',
+      'share.ph': 'بەرسڤا خۆ ل ڤێرە بنڤیسە…',
       'share.btn': 'پسیارێ دگەل هەڤالەکی پارڤە بکە', 'copied': 'هاتە کۆپیکرن. بۆ وی بفرێکە یێ تو باوەری ب مێشکێ وی هەی.',
       'share.text': 'پسیارەک ژ «باوەری ب مێشکێ خۆ نەکە»: {q}',
       'next.ep': 'بەشا پاشتر: {t}', 'home': 'بزڤڕە بۆ لاپەڕێ سەرەکی', 'restart': 'ئەزموونێ دوبارە بکە',
@@ -48,7 +48,7 @@
       'ex.title': 'WHAT HAPPENED IN YOUR MIND?', 'who.k': 'WHO DISCOVERED THIS?',
       'note': 'An educational and entertaining experience. It is not a scientific test or a psychological diagnosis.',
       'end.kicker': 'THE TAKEAWAY', 'reveal.kicker': 'THE REVEAL',
-      'share.ph': 'Write your answer here… nobody sees it unless you share it.',
+      'share.ph': 'Write your answer here…',
       'share.btn': 'SHARE THE QUESTION', 'copied': 'Copied. Send it to someone whose mind you trust.',
       'share.text': 'A question from “Don’t Trust Your Mind”: {q}',
       'next.ep': 'NEXT EPISODE: {t}', 'home': 'BACK TO HOME', 'restart': 'RESTART',
@@ -63,6 +63,38 @@
     return f;
   }
   var DTYM = window.DTYM = { TITLES: TITLES, frags: frags, award: award };
+
+  /* ---------- optional: send an answer to the creator (Google Form) ----------
+     Fill FORM.action and the three entry ids from the form's pre-filled link.
+     While action is empty, the send button is not shown at all. */
+  var FORM = { action: '', ep: '', q: '', a: '' };
+  var SEND = {
+    ar: { btn: 'أرسل جوابك إلى صاحب المشروع', note: 'بدون اسمك. صاحب المشروع يقرأ كل الأجوبة دون أن يعرف هويتك.', empty: 'اكتب جوابك أولاً.', ok: 'وصل جوابك. شكراً لأنك فكّرت.', fail: 'لم يُرسل الجواب. تحقّق من الإنترنت وحاول مرة أخرى.' },
+    ku: { btn: 'بەرسڤا خۆ بۆ خودانێ پرۆژەی بفرێکە', note: 'بێی ناڤێ تە. خودانێ پرۆژەی هەمی بەرسڤان دخوینیت بێی کو بزانیت تو کیی.', empty: 'پێشی بەرسڤا خۆ بنڤیسە.', ok: 'بەرسڤا تە گەهشت. سوپاس کو تە هزر کر.', fail: 'بەرسڤ نەهاتە فرێکرن. ئینتەرنێتێ پشکنە و دووبارە هەول بدە.' },
+    en: { btn: 'SEND YOUR ANSWER TO THE CREATOR', note: 'Without your name. The creator reads every answer without knowing who you are.', empty: 'Write your answer first.', ok: 'Your answer arrived. Thank you for thinking.', fail: 'Not sent. Check your connection and try again.' }
+  };
+  /* o: { ep, textarea, question: fn() -> text, toast: fn(text) } ; returns an element or null */
+  DTYM.sendBox = function (o) {
+    if (!FORM.action) { return null; }
+    var L = function () { return SEND[document.documentElement.lang] || SEND.ar; };
+    var wrap = document.createElement('div'); wrap.className = 'send-box';
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'btn';
+    var note = document.createElement('p'); note.className = 'send-note';
+    var paint = function () { if (!b.disabled || b.dataset.sent !== '1') { b.textContent = L().btn; } note.textContent = b.dataset.sent === '1' ? L().ok : L().note; };
+    paint(); wrap.appendChild(b); wrap.appendChild(note);
+    b.addEventListener('click', function () {
+      var a = o.textarea.value.trim();
+      if (!a) { o.toast(L().empty); o.textarea.focus(); return; }
+      var body = new URLSearchParams();
+      body.append(FORM.ep, String(o.ep)); body.append(FORM.q, o.question()); body.append(FORM.a, a.slice(0, 2000));
+      b.disabled = true;
+      fetch(FORM.action, { method: 'POST', mode: 'no-cors', body: body }).then(function () {
+        b.dataset.sent = '1'; b.textContent = '✓'; o.textarea.readOnly = true; paint(); o.toast(L().ok);
+      }).catch(function () { b.disabled = false; o.toast(L().fail); });
+    });
+    new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+    return wrap;
+  };
 
   /* =================================================================== */
   DTYM.run = function (EP) {
@@ -267,6 +299,8 @@
           if (navigator.share) { navigator.share({ text: txt }).catch(function () {}); }
           else if (navigator.clipboard) { navigator.clipboard.writeText(txt).then(function () { toast(t('copied')); }); }
         }, 'btn-ghost'));
+      var send = DTYM.sendBox({ ep: EP.n, textarea: ta, question: function () { return t('end.q'); }, toast: toast });
+      if (send) { box.insertBefore(send, box.children[1]); }
       r.appendChild(box);
 
       award(EP.n);

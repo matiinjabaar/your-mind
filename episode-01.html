@@ -344,6 +344,7 @@ html[dir="rtl"] .tbar i { transform-origin: right; }
       <p class="lead" id="end-text"></p>
       <div class="rule" aria-hidden="true"></div>
       <p class="end-q" data-i18n="end.q">q</p>
+      <div class="share-box" id="ep1-share" hidden><textarea id="ep1-ans" aria-label="answer"></textarea></div>
       <div class="end-actions">
         <a class="btn" href="episode-02.html" data-i18n="end.next">الحلقة التالية: الذاكرة الكاذبة</a>
         <button class="btn-ghost" style="margin-top:32px" type="button" id="restart" data-i18n="end.restart">أعد التجربة</button>
@@ -856,6 +857,14 @@ html[dir="rtl"] .tbar i { transform-origin: right; }
   });
 
   /* ---------- init ---------- */
+  (function () {
+    var box = $('ep1-share'), ta = $('ep1-ans');
+    var send = window.DTYM && DTYM.sendBox({ ep: 1, textarea: ta, question: function () { return t('end.q'); }, toast: showToast });
+    if (send) { box.appendChild(send); box.hidden = false; }
+    var ph = { ar: 'اكتب جوابك هنا…', ku: 'بەرسڤا خۆ ل ڤێرە بنڤیسە…', en: 'Write your answer here…' };
+    var setPh = function () { ta.placeholder = ph[S.lang] || ph.ar; };
+    setPh(); new MutationObserver(setPh).observe(root, { attributes: true, attributeFilter: ['lang'] });
+  })();
   applyLang(I18N[root.lang] ? root.lang : 'ar', false, false);
   if (restore()) { repaint(); showStage('reveal'); revealGo(0); }
   else { setProg(PROG.intro); }
