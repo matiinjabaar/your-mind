@@ -349,6 +349,7 @@
       if (send) { box.insertBefore(send, box.children[1]); }
       r.appendChild(box);
       var vo = DTYM.voices(EP.n); if (vo) { r.appendChild(vo); }
+      r.appendChild(DTYM.rateBox());
       var sl = DTYM.sumLink(); if (sl) { r.appendChild(sl); }
 
       var acts = h('div', { 'class': 'end-actions' });
@@ -508,6 +509,106 @@
       v.textContent = d.res[0] && d.res[1] ? xt('duo.both') : (!d.res[0] && !d.res[1] ? xt('duo.none') : xt('duo.one', { w: d.names[d.res[0] ? 1 : 0] }));
     });
     return box;
+  };
+
+
+  /* =================================================================
+     RATINGS & REVIEWS. Stars go to a Google Form; the average is public.
+     Written opinions appear only once the creator puts something in the
+     "نشر" column of the linked sheet.
+     ================================================================= */
+  var RATE = {
+    action: 'https://docs.google.com/forms/d/e/1FAIpQLSe38BX-5vWU6_rMaGdrMlKZYpMdfqbrUseEBUGwzfrEs87hSA/formResponse',
+    stars: 'entry.1140204', text: 'entry.1745611771',
+    sheet: 'https://docs.google.com/spreadsheets/d/1Sc1wn30TKMwsRz7PZlnZIDh0QEd2j_HwciF9LiAwOgk/gviz/tq'
+  };
+  var RX = {
+    ar: { k: 'قيّم التجربة', q: 'كم نجمة تعطي «لا تثق بعقلك»؟', ph: 'رأيك في الموقع (اختياري)…', send: 'أرسل التقييم',
+      pick: 'اختر عدد النجوم أولاً.', ok: 'شكراً! وصل تقييمك.', done: 'قيّمت الموقع بـ {s} من 5. شكراً لك.', fail: 'لم يُرسل. تحقّق من الإنترنت.',
+      note: 'بدون اسمك. قد يظهر رأيك هنا للجميع بعد أن يراجعه صاحب المشروع.',
+      avg: '{a} من 5 · {n} تقييم', none: 'كن أول من يقيّم.', say: 'ماذا يقول الناس', star: '{n} نجوم' },
+    ku: { k: 'ئەزموونێ هەلسەنگینە', q: 'تو چەند ستێران ددەیە «باوەریێ ب مێشکێ خۆ نەکە»؟', ph: 'بۆچوونا تە (نە پێدڤییە)…', send: 'هەلسەنگاندنێ بفرێکە',
+      pick: 'پێشی ژمارا ستێران هەلبژێرە.', ok: 'سوپاس! هەلسەنگاندنا تە گەهشت.', done: 'تە {s} ژ 5 دا. سوپاس.', fail: 'نەهاتە فرێکرن. ئینتەرنێتێ پشکنە.',
+      note: 'بێی ناڤێ تە. بۆچوونا تە دبیت پشتی پێداچوونا خودانێ پرۆژەی بۆ هەمیان دیار ببیت.',
+      avg: '{a} ژ 5 · {n} هەلسەنگاندن', none: 'ببە ئێکەم کەس کو هەلدسەنگینیت.', say: 'خەلک چ دبێژن', star: '{n} ستێر' },
+    en: { k: 'RATE THE EXPERIENCE', q: 'How many stars for “Don’t Trust Your Mind”?', ph: 'Your opinion (optional)…', send: 'SEND RATING',
+      pick: 'Pick the stars first.', ok: 'Thank you! Your rating arrived.', done: 'You gave {s} of 5. Thank you.', fail: 'Not sent. Check your connection.',
+      note: 'Without your name. Your opinion may appear here for everyone after the creator reviews it.',
+      avg: '{a} of 5 · {n} ratings', none: 'Be the first to rate.', say: 'WHAT PEOPLE SAY', star: '{n} stars' }
+  };
+  function rt(k, v) { var s = (RX[xl()] || RX.ar)[k]; return v ? s.replace(/\{(\w+)\}/g, function (_, n) { return v[n] !== undefined ? v[n] : ''; }) : s; }
+  var RKEY = 'dtym-rated';
+
+  /* read the sheet with a JSONP call (works from any page, no server) */
+  var jn = 0;
+  function query(tq, cb) {
+    var name = '__dtymq' + (++jn), s = document.createElement('script');
+    window[name] = function (r) { try { cb(r && r.table ? r.table.rows.map(function (row) { return row.c.map(function (c) { return c ? c.v : null; }); }) : []); } finally { delete window[name]; s.remove(); } };
+    s.onerror = function () { delete window[name]; s.remove(); cb(null); };
+    s.src = RATE.sheet + '?tqx=responseHandler:' + name + '&tq=' + encodeURIComponent(tq);
+    document.head.appendChild(s);
+  }
+  var statsCache = null, statsWait = [];
+  function stats(cb) {
+    if (statsCache) { return cb(statsCache); }
+    statsWait.push(cb); if (statsWait.length > 1) { return; }
+    query('select B', function (rows) {
+      var n = 0, sum = 0;
+      (rows || []).forEach(function (r) { var v = parseFloat(String(r[0]).replace(/[٠-٩]/g, function (d) { return d.charCodeAt(0) - 1632; })); if (v >= 1 && v <= 5) { n++; sum += v; } });
+      statsCache = { n: n, avg: n ? Math.round(sum / n * 10) / 10 : 0 };
+      statsWait.forEach(function (f) { f(statsCache); }); statsWait = [];
+    });
+  }
+  function starsLine(el) {
+    stats(function (s) { painted(function () { el.textContent = s.n ? '★ ' + rt('avg', { a: s.avg, n: s.n }) : rt('none'); }); });
+  }
+
+  /* the rating box: stars + optional opinion + send */
+  DTYM.rateBox = function () {
+    var box = xe('div', 'rate-box'), k = xe('p', 'kicker'), q = xe('p', 'fool-q'), row = xe('div', 'stars'), avg = xe('p', 'rate-avg');
+    var ta = xe('textarea'), send = xe('button', 'btn'), note = xe('p', 'send-note'); send.type = 'button'; ta.maxLength = 500;
+    var prev = null; try { prev = JSON.parse(localStorage.getItem(RKEY) || 'null'); } catch (e) {}
+    var pick = 0, btns = [];
+    for (var i = 1; i <= 5; i++) { (function (v) {
+      var b = xe('button', 'star', '★'); b.type = 'button';
+      b.addEventListener('click', function () { if (prev) { return; } pick = v; paint(); });
+      btns.push(b); row.appendChild(b);
+    })(i); }
+    function paint() {
+      var s = prev ? prev.s : pick;
+      k.textContent = rt('k'); q.textContent = rt('q'); ta.placeholder = rt('ph'); ta.setAttribute('aria-label', rt('ph')); send.textContent = rt('send');
+      btns.forEach(function (b, i) { b.classList.toggle('on', i < s); b.setAttribute('aria-label', rt('star', { n: i + 1 })); b.setAttribute('aria-pressed', i < s ? 'true' : 'false'); b.disabled = !!prev; });
+      ta.hidden = send.hidden = !!prev;
+      note.textContent = prev ? rt('done', { s: prev.s }) : rt('note');
+    }
+    painted(paint);
+    send.addEventListener('click', function () {
+      if (!pick) { note.textContent = rt('pick'); return; }
+      send.disabled = true;
+      var body = new URLSearchParams(); body.append(RATE.stars, String(pick)); if (ta.value.trim()) { body.append(RATE.text, ta.value.trim()); }
+      fetch(RATE.action, { method: 'POST', mode: 'no-cors', body: body }).then(function () {
+        prev = { s: pick }; try { localStorage.setItem(RKEY, JSON.stringify(prev)); } catch (e) {}
+        statsCache = null; paint(); note.textContent = rt('ok');
+      }).catch(function () { send.disabled = false; note.textContent = rt('fail'); });
+    });
+    [k, q, row, avg, ta, send, note].forEach(function (e) { box.appendChild(e); });
+    starsLine(avg);
+    return box;
+  };
+
+  /* public reviews: average + approved opinions */
+  DTYM.reviews = function (into) {
+    var k = xe('p', 'kicker'), avg = xe('p', 'rate-big'), list = xe('div', 'reviews');
+    painted(function () { k.textContent = rt('say'); });
+    into.appendChild(k); into.appendChild(avg); into.appendChild(list);
+    starsLine(avg);
+    query('select C, B where D is not null and C is not null order by A desc limit 12', function (rows) {
+      (rows || []).forEach(function (r) {
+        var st = parseFloat(r[1]); if (!(st >= 1 && st <= 5) || !String(r[0]).trim()) { return; }
+        var c = xe('blockquote'), s = xe('span', 'stars-sm', '★★★★★'.slice(0, Math.round(st))), p = xe('p', '', String(r[0]).trim());
+        p.dir = 'auto'; c.appendChild(s); c.appendChild(p); list.appendChild(c);
+      });
+    });
   };
 
   /* A note for the curious ones who open the console. */

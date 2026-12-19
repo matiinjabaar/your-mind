@@ -263,3 +263,17 @@ html[lang="en"] .stroop { font-family: var(--font-body); }
 .duo-row { display: flex; justify-content: space-between; padding: 14px 16px; border: 1px solid var(--line); }
 .duo-row.got span { color: var(--red); font-weight: 800; }
 .duo-row.safe span { color: #4fc27a; font-weight: 800; }
+
+/* ---------- ratings & reviews ---------- */
+.rate-box { margin-top: 40px; width: 100%; max-width: 480px; padding-top: 28px; border-top: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; }
+.rate-box textarea { width: 100%; min-height: 80px; margin-top: 14px; padding: 14px; background: var(--bg-2); border: 1px solid var(--line); color: var(--fg); font: inherit; resize: vertical; }
+.rate-box textarea:focus { outline: none; border-color: var(--red); }
+.rate-box .btn { width: 100%; margin-top: 12px; }
+.stars { display: flex; gap: 6px; margin-top: 10px; direction: ltr; }
+.star { font-size: 2.4rem; line-height: 1; padding: 4px; background: none; border: 0; color: rgba(var(--fg-rgb), .2); cursor: pointer; transition: color .2s, transform .2s; }
+.star.on { color: #f2b632; } .star:not([disabled]):hover { transform: scale(1.15); } .star[disabled] { cursor: default; }
+.rate-avg { color: var(--gray); font-size: .9rem; margin-top: 6px; }
+.rate-big { font-size: 1.4rem; font-weight: 800; margin-top: 8px; color: #f2b632; }
+.reviews { display: grid; gap: 12px; margin-top: 20px; width: 100%; max-width: 720px; }
+.reviews blockquote { margin: 0; padding: 16px 18px; border-inline-start: 3px solid var(--red); background: var(--bg-2); text-align: start; line-height: 1.8; }
+.stars-sm { color: #f2b632; letter-spacing: 2px; display: block; direction: ltr; text-align: start; }

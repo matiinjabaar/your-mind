@@ -450,6 +450,12 @@ html[dir="rtl"] .footer-credit { text-align: right; }
   .js .hero-glow { opacity: 1; }
   .scan { display: none; }
 }
+.rev-wrap { margin-top: 64px; max-width: 720px; }
+.rate-big { font-size: 1.4rem; font-weight: 800; margin-top: 8px; color: #f2b632; }
+.reviews { display: grid; gap: 12px; margin-top: 20px; }
+.reviews blockquote { margin: 0; padding: 16px 18px; border-inline-start: 3px solid var(--red); background: var(--bg-2); line-height: 1.8; }
+.reviews blockquote p { margin: 4px 0 0; }
+.stars-sm { color: #f2b632; letter-spacing: 2px; display: block; direction: ltr; text-align: start; }
 </style>
 </head>
 
@@ -598,6 +604,7 @@ html[dir="rtl"] .footer-credit { text-align: right; }
         <li><a class="ep" href="episode-09.html" data-ep="9"><span class="ep-n" aria-hidden="true">09</span><span class="ep-t" data-i18n="ep.t9">التحيز التأكيدي</span><span class="ep-s"><span class="ep-st" data-i18n="ep.play">ابدأ</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8h11M8 3l5 5-5 5"/></svg></span></a></li>
         <li><a class="ep" href="episode-10.html" data-ep="10"><span class="ep-n" aria-hidden="true">10</span><span class="ep-t" data-i18n="ep.t10">من أنت دون ذاكرتك؟</span><span class="ep-s"><span class="ep-st" data-i18n="ep.play">ابدأ</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8h11M8 3l5 5-5 5"/></svg></span></a></li>
       </ol>
+      <div class="rev-wrap" id="reviews"></div>
     </div>
   </section>
 
@@ -686,7 +693,7 @@ html[dir="rtl"] .footer-credit { text-align: right; }
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="assets/ep.js?v=3"></script>
+<script src="assets/ep.js?v=4"></script>
 <script>
 (function () {
   'use strict';
@@ -952,6 +959,7 @@ html[dir="rtl"] .footer-credit { text-align: right; }
     if (announce) { showToast(dict['toast.lang']); }
   }
 
+  if (window.DTYM && DTYM.reviews) { DTYM.reviews(document.getElementById('reviews')); }
   function paintProgress(dict) {
     var f = (window.DTYM && DTYM.frags()) || [];
     var slots = document.querySelectorAll('#ep-slots li');

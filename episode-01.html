@@ -177,7 +177,7 @@ html[dir="rtl"] .tbar i { transform-origin: right; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 </style>
-<link rel="stylesheet" href="assets/ep.css?v=3">
+<link rel="stylesheet" href="assets/ep.css?v=4">
 </head>
 
 <body>
@@ -356,7 +356,7 @@ html[dir="rtl"] .tbar i { transform-origin: right; }
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="assets/ep.js?v=3"></script>
+<script src="assets/ep.js?v=4"></script>
 <script>
 (function () {
   'use strict';
@@ -865,6 +865,7 @@ html[dir="rtl"] .tbar i { transform-origin: right; }
       var rule = box.parentNode.querySelector('.rule');
       rule.parentNode.insertBefore(DTYM.foolBox({ ep: 1 }), rule);
       var vo = DTYM.voices(1); if (vo) { box.parentNode.insertBefore(vo, box.nextSibling); }
+      var acts1 = box.parentNode.querySelector('.end-actions'); acts1.parentNode.insertBefore(DTYM.rateBox(), acts1);
     }
     var ph = { ar: 'اكتب جوابك هنا…', ku: 'بەرسڤا خۆ ل ڤێرە بنڤیسە…', en: 'Write your answer here…' };
     var setPh = function () { ta.placeholder = ph[S.lang] || ph.ar; };
