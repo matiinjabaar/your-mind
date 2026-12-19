@@ -357,19 +357,6 @@ html[dir="rtl"] .ep .ep-s svg { transform: scaleX(-1); }
 .ep-s { margin-top: auto; display: inline-flex; align-items: center; gap: 8px; font-size: .78rem; font-weight: 800; letter-spacing: calc(.2em * var(--ts)); text-transform: uppercase; }
 .ep-s svg { width: 14px; height: 14px; }
 
-/* CODE */
-.code-wrap { max-width: 760px; }
-.code-row { display: flex; gap: 8px; direction: ltr; flex-wrap: wrap; margin: 34px 0 20px; }
-.code-row i { width: clamp(30px, 8vw, 58px); aspect-ratio: 3/4; border: 1px solid var(--line); display: grid; place-items: center; font-style: normal; font-family: var(--font-display); font-size: clamp(1.2rem, 4.6vw, 2.2rem); color: var(--gray); }
-.code-row i.on { border-color: var(--red); color: var(--fg); background: rgba(var(--red-rgb), .18); }
-.code-count { color: var(--gray); font-weight: 700; }
-.code-final { display: none; margin-top: 34px; padding: clamp(24px, 5vw, 44px); border: 1px solid var(--red); background: var(--bg-2); }
-.code-final.on { display: block; animation: rise 1.2s var(--ease) both; }
-@keyframes rise { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
-.code-final h3 { font-size: clamp(1.6rem, 6vw, 2.6rem); margin-bottom: 14px; }
-.code-final .name { font-family: var(--font-display); font-size: clamp(2.2rem, 10vw, 4.6rem); letter-spacing: .14em; color: var(--fg); margin: 20px 0; direction: ltr; text-align: center; }
-.code-final p { color: var(--gray); line-height: 1.9; }
-
 /* HOW */
 .how-head { max-width: 900px; margin-bottom: clamp(40px, 8vw, 72px); }
 .steps { display: grid; gap: 56px; }
@@ -480,7 +467,6 @@ html[dir="rtl"] .footer-credit { text-align: right; }
       <nav class="nav-desktop" data-i18n-aria="nav.aria" aria-label="التنقل الرئيسي">
         <a href="#about" data-i18n="nav.about">عن المشروع</a>
         <a href="#episodes" data-i18n="nav.season">الحلقات</a>
-        <a href="#code" data-i18n="nav.code">الرمز</a>
         <a href="#how" data-i18n="nav.how">كيف يعمل</a>
         <a href="#soon" data-i18n="nav.soon">قريباً</a>
       </nav>
@@ -501,9 +487,8 @@ html[dir="rtl"] .footer-credit { text-align: right; }
     <ul class="menu-list">
       <li style="--i:0"><a class="display" href="#about" data-i18n="nav.about">عن المشروع</a></li>
       <li style="--i:1"><a class="display" href="#episodes" data-i18n="nav.season">الحلقات</a></li>
-      <li style="--i:2"><a class="display" href="#code" data-i18n="nav.code">الرمز</a></li>
-      <li style="--i:3"><a class="display" href="#how" data-i18n="nav.how">كيف يعمل</a></li>
-      <li style="--i:4"><a class="display" href="#soon" data-i18n="nav.soon">قريباً</a></li>
+      <li style="--i:2"><a class="display" href="#how" data-i18n="nav.how">كيف يعمل</a></li>
+      <li style="--i:3"><a class="display" href="#soon" data-i18n="nav.soon">قريباً</a></li>
     </ul>
   </nav>
 </div>
@@ -612,26 +597,10 @@ html[dir="rtl"] .footer-credit { text-align: right; }
     </div>
   </section>
 
-  <section class="section" id="code" tabindex="-1" aria-labelledby="code-title">
-    <div class="wrap code-wrap">
-      <p class="eyebrow reveal"><span class="num">03</span><span data-i18n="code.eyebrow">الرمز</span></p>
-      <h2 class="h2 display reveal" id="code-title" data-i18n="code.title">كل حلقة تخفي شظية.</h2>
-      <p class="lead muted reveal" data-i18n="code.text">عشر حلقات، عشر شظايا. حين تكتمل، ستعرف من صمّم هذه التجربة، ولماذا.</p>
-      <div class="code-row reveal" id="code-row" aria-hidden="true"></div>
-      <p class="code-count" id="code-count"></p>
-      <div class="code-final" id="code-final" aria-live="polite">
-        <h3 class="display" data-i18n="code.done.t">اكتمل الرمز.</h3>
-        <p data-i18n="code.done.p1">هذه التجربة لم تصنعها شركة ولا جامعة. صمّمها شخص واحد أراد أن يعرف: كم مرة يخدعنا عقلنا دون أن ننتبه؟</p>
-        <div class="name" lang="en">MATINMHE</div>
-        <p data-i18n="code.done.p2">أنت الآن من القلة التي أنهت الحلقات العشر. لا تخبر أحداً بالرمز… دعهم يكتشفونه بأنفسهم.</p>
-      </div>
-    </div>
-  </section>
-
   <section class="section" id="how" tabindex="-1" aria-labelledby="how-title">
     <div class="wrap">
       <div class="how-head reveal">
-        <p class="eyebrow"><span class="num">04</span><span data-i18n="how.eyebrow">كيف يعمل</span></p>
+        <p class="eyebrow"><span class="num">03</span><span data-i18n="how.eyebrow">كيف يعمل</span></p>
         <h2 class="h2 display" id="how-title" data-i18n="how.title">شاهد. اختر. اكتشف.</h2>
       </div>
 
@@ -676,7 +645,7 @@ html[dir="rtl"] .footer-credit { text-align: right; }
 
   <section class="section section--alt soon" id="soon" tabindex="-1" aria-labelledby="soon-title">
     <div class="wrap">
-      <p class="eyebrow reveal"><span class="num">05</span><span data-i18n="soon.eyebrow">قريباً</span></p>
+      <p class="eyebrow reveal"><span class="num">04</span><span data-i18n="soon.eyebrow">قريباً</span></p>
       <h2 class="h2 display soon-title reveal" id="soon-title" style="--d:.08s" data-i18n="soon.title">عقلك لم يكشف كل أسراره بعد.</h2>
       <p class="soon-text reveal" style="--d:.16s" data-i18n="soon.text">هناك المزيد قيد التحضير.</p>
       <button class="btn-ghost reveal" style="--d:.24s" type="button" id="soon-btn" data-i18n="soon.btn">هل أنت مستعد؟</button>
@@ -694,7 +663,6 @@ html[dir="rtl"] .footer-credit { text-align: right; }
       <ul class="footer-links">
         <li><a href="#about" data-i18n="nav.about">عن المشروع</a></li>
         <li><a href="#episodes" data-i18n="nav.season">الحلقات</a></li>
-        <li><a href="#code" data-i18n="nav.code">الرمز</a></li>
         <li><a href="#how" data-i18n="nav.how">كيف يعمل</a></li>
         <li><a href="#soon" data-i18n="nav.soon">قريباً</a></li>
       </ul>
@@ -764,14 +732,6 @@ html[dir="rtl"] .footer-credit { text-align: right; }
       'ep.play': 'ابدأ',
       'ep.done': '✓ شاهدتها',
       'ep.prog': '{n} من 10 حلقات أنهيتها',
-      'code.eyebrow': 'الرمز',
-      'code.title': 'كل حلقة تخفي شظية.',
-      'code.text': 'عشر حلقات، عشر شظايا. حين تكتمل، ستعرف من صمّم هذه التجربة، ولماذا.',
-      'code.count': '{n} من 10 شظايا',
-      'code.done.t': 'اكتمل الرمز.',
-      'code.done.p1': 'هذه التجربة لم تصنعها شركة ولا جامعة. صمّمها شخص واحد أراد أن يعرف: كم مرة يخدعنا عقلنا دون أن ننتبه؟',
-      'code.done.p2': 'أنت الآن من القلة التي أنهت الحلقات العشر. لا تخبر أحداً بالرمز… دعهم يكتشفونه بأنفسهم.',
-      'nav.code': 'الرمز',
       'ep.word': 'الحلقة',
       'ep.soon': 'قريباً',
       'ep.list': 'بقية الحلقات',
@@ -840,14 +800,6 @@ html[dir="rtl"] .footer-credit { text-align: right; }
       'ep.play': 'دەست پێ بکە',
       'ep.done': '✓ تە دیت',
       'ep.prog': 'تە {n} ژ 10 بەشان ب دویماهی ئینان',
-      'code.eyebrow': 'کۆد',
-      'code.title': 'هەر بەشەک پارچەیەکێ ڤەدشێریت.',
-      'code.text': 'دەه بەش، دەه پارچە. دەمێ تەمام دبیت، دێ زانی کێ ئەڤ ئەزموونە دروست کر، و بۆچی.',
-      'code.count': '{n} ژ 10 پارچان',
-      'code.done.t': 'کۆد تەمام بوو.',
-      'code.done.p1': 'ئەڤ ئەزموونە نە کۆمپانیەکێ و نە زانکۆیەکێ دروست کر. کەسەکێ تنێ دروست کر کو دڤیا بزانیت: مێشکێ مە چەند جاران مە دخاپینیت بێی کو ئەم ئاگەهدار ببین؟',
-      'code.done.p2': 'تو نوکە ژ وان کێمانی یێن هەر دەه بەش ب دویماهی ئینان. کۆدی بۆ کەسی نەبێژە… بهێلە ب خۆ بدۆزنەڤە.',
-      'nav.code': 'کۆد',
       'ep.word': 'بەشا',
       'ep.soon': 'ب زوویی',
       'ep.list': 'بەشێن دی',
@@ -916,14 +868,6 @@ html[dir="rtl"] .footer-credit { text-align: right; }
       'ep.play': 'START',
       'ep.done': '✓ WATCHED',
       'ep.prog': '{n} OF 10 EPISODES COMPLETED',
-      'code.eyebrow': 'THE CODE',
-      'code.title': 'EVERY EPISODE HIDES A FRAGMENT.',
-      'code.text': 'Ten episodes, ten fragments. When it is complete, you will know who built this experiment — and why.',
-      'code.count': '{n} OF 10 FRAGMENTS',
-      'code.done.t': 'THE CODE IS COMPLETE.',
-      'code.done.p1': 'This experiment wasn’t made by a company or a university. It was designed by one person who wanted to know: how often does our mind fool us without us noticing?',
-      'code.done.p2': 'You are now one of the few who finished all ten episodes. Don’t tell anyone the code… let them find it themselves.',
-      'nav.code': 'THE CODE',
       'ep.word': 'EPISODE',
       'ep.soon': 'COMING SOON',
       'ep.list': 'The other episodes',
@@ -1011,14 +955,6 @@ html[dir="rtl"] .footer-credit { text-align: right; }
       var n = +eps[e].getAttribute('data-ep'), done = f.indexOf(n) >= 0, st = eps[e].querySelector('.ep-st');
       eps[e].classList.toggle('done', done); st.setAttribute('data-i18n', done ? 'ep.done' : 'ep.play'); st.textContent = dict[done ? 'ep.done' : 'ep.play'];
     }
-    var row = document.getElementById('code-row');
-    if (window.DTYM && row) {
-      row.innerHTML = '';
-      var shown = {}; f.forEach(function (n) { shown[DTYM.POS[n]] = true; });
-      for (var k = 0; k < DTYM.CODE.length; k++) { var c = document.createElement('i'); if (shown[k]) { c.className = 'on'; c.textContent = DTYM.CODE[k]; } else { c.textContent = '?'; } row.appendChild(c); }
-    }
-    document.getElementById('code-count').textContent = dict['code.count'].replace('{n}', f.length);
-    document.getElementById('code-final').classList.toggle('on', f.length >= 10);
   }
 
   for (var lb = 0; lb < langBtns.length; lb++) {
@@ -1098,7 +1034,7 @@ html[dir="rtl"] .footer-credit { text-align: right; }
   }
 
   var navLinks = document.querySelectorAll('.nav-desktop a, .menu-list a');
-  var navSections = ['about', 'episodes', 'code', 'how', 'soon'];
+  var navSections = ['about', 'episodes', 'how', 'soon'];
   function markNav(id) {
     for (var i = 0; i < navLinks.length; i++) {
       if (navLinks[i].getAttribute('href') === '#' + id) { navLinks[i].setAttribute('aria-current', 'true'); }

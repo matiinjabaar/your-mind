@@ -4,12 +4,8 @@
   'use strict';
 
   var root = document.documentElement;
-  var LKEY = 'dtym-lang', FKEY = 'dtym-frags';
+  var LKEY = 'dtym-lang', FKEY = 'dtym-done';
   var TOTAL = 10;
-
-  /* The hidden code: each episode unlocks one character at a scrambled position. */
-  var CODE = ['◉', 'M', 'A', 'T', 'I', 'N', 'M', 'H', 'E', '◉'];
-  var POS = { 1: 5, 2: 1, 3: 8, 4: 3, 5: 0, 6: 6, 7: 2, 8: 9, 9: 4, 10: 7 };
 
   var TITLES = {
     ar: ['العمى غير المرئي', 'الذاكرة الكاذبة', 'وهم الحقيقة', 'تأثير القطيع', 'خداع الثقة', 'فخ الانتباه', 'وهم السيطرة', 'تأثير التوقعات', 'التحيز التأكيدي', 'من أنت دون ذاكرتك؟'],
@@ -26,14 +22,10 @@
       'ex.title': 'ماذا حدث في عقلك؟', 'who.k': 'من اكتشف هذا؟',
       'note': 'تجربة توعوية وترفيهية، وليست اختباراً علمياً ولا تشخيصاً نفسياً.',
       'end.kicker': 'الخلاصة', 'reveal.kicker': 'المفاجأة',
-      'frag.got': 'وجدتَ الشظية {k} من 10',
-      'frag.hint': 'كل حلقة تخفي شظية من رمز. اجمع الشظايا العشر لتعرف من يقف خلف هذه التجربة.',
-      'frag.done': 'اكتمل الرمز. عُد إلى الصفحة الرئيسية.',
       'share.ph': 'اكتب جوابك هنا… لن يراه أحد إلا إذا شاركته.',
       'share.btn': 'شارك السؤال مع صديق', 'copied': 'تم النسخ. أرسله لمن تثق بعقله.',
       'share.text': 'سؤال من «لا تثق بعقلك»: {q}',
       'next.ep': 'الحلقة التالية: {t}', 'home': 'العودة إلى الرئيسية', 'restart': 'أعد التجربة',
-      'sig': 'صُمّمت هذه الحلقة لتخدع عقلك — '
     },
     ku: {
       'skip': 'بچە بۆ ناڤەڕۆکێ', 'back': 'لاپەڕێ سەرەکی', 'back.aria': 'بزڤڕە بۆ لاپەڕێ سەرەکی', 'lang.group': 'زمان',
@@ -43,14 +35,10 @@
       'ex.title': 'د مێشکێ تە دا چ چێبوو؟', 'who.k': 'کێ ئەڤە دیت؟',
       'note': 'ئەڤە ئەزموونەکا ڤێرکرنێ و ڕابواردنێیە، نە تاقیکرنەکا زانستییە و نە دەستنیشانکرنەکا دەروونییە.',
       'end.kicker': 'کورتی', 'reveal.kicker': 'سەرسوڕمان',
-      'frag.got': 'تە پارچە {k} ژ 10 دیت',
-      'frag.hint': 'هەر بەشەک پارچەیەکا کۆدەکێ ڤەدشێریت. هەر دەه پارچان کۆم بکە دا بزانی کێ ل پشت ڤێ ئەزموونێیە.',
-      'frag.done': 'کۆد تەمام بوو. بزڤڕە بۆ لاپەڕێ سەرەکی.',
       'share.ph': 'بەرسڤا خۆ ل ڤێرە بنڤیسە… کەس نابینیت هەتا تو بەلاڤ نەکەی.',
       'share.btn': 'پسیارێ دگەل هەڤالەکی پارڤە بکە', 'copied': 'هاتە کۆپیکرن. بۆ وی بفرێکە یێ تو باوەری ب مێشکێ وی هەی.',
       'share.text': 'پسیارەک ژ «باوەری ب مێشکێ خۆ نەکە»: {q}',
       'next.ep': 'بەشا پاشتر: {t}', 'home': 'بزڤڕە بۆ لاپەڕێ سەرەکی', 'restart': 'ئەزموونێ دوبارە بکە',
-      'sig': 'ئەڤ بەشە هاتییە دروستکرن دا مێشکێ تە بخاپینیت — '
     },
     en: {
       'skip': 'Skip to content', 'back': 'HOME', 'back.aria': 'Back to the home page', 'lang.group': 'Language',
@@ -60,36 +48,21 @@
       'ex.title': 'WHAT HAPPENED IN YOUR MIND?', 'who.k': 'WHO DISCOVERED THIS?',
       'note': 'An educational and entertaining experience. It is not a scientific test or a psychological diagnosis.',
       'end.kicker': 'THE TAKEAWAY', 'reveal.kicker': 'THE REVEAL',
-      'frag.got': 'YOU FOUND FRAGMENT {k} OF 10',
-      'frag.hint': 'Every episode hides one fragment of a code. Collect all ten to find out who is behind this experiment.',
-      'frag.done': 'The code is complete. Go back to the home page.',
       'share.ph': 'Write your answer here… nobody sees it unless you share it.',
       'share.btn': 'SHARE THE QUESTION', 'copied': 'Copied. Send it to someone whose mind you trust.',
       'share.text': 'A question from “Don’t Trust Your Mind”: {q}',
       'next.ep': 'NEXT EPISODE: {t}', 'home': 'BACK TO HOME', 'restart': 'RESTART',
-      'sig': 'This episode was built to fool your mind — '
     }
   };
 
-  /* ---------- fragments (shared with index.html and episode-01.html) ---------- */
+  /* ---------- finished episodes (shown as ticks on index.html) ---------- */
   function frags() { try { return JSON.parse(localStorage.getItem(FKEY) || '[]'); } catch (e) { return []; } }
   function award(n) {
     var f = frags();
     if (f.indexOf(n) < 0) { f.push(n); try { localStorage.setItem(FKEY, JSON.stringify(f)); } catch (e) {} }
     return f;
   }
-  function codeRow(f) {
-    var row = document.createElement('div'); row.className = 'frag-row'; row.setAttribute('aria-hidden', 'true');
-    var shown = {}; f.forEach(function (n) { shown[POS[n]] = true; });
-    for (var i = 0; i < CODE.length; i++) {
-      var c = document.createElement('i');
-      if (shown[i]) { c.className = 'on'; c.textContent = CODE[i]; } else { c.textContent = '?'; }
-      row.appendChild(c);
-    }
-    return row;
-  }
-
-  var DTYM = window.DTYM = { CODE: CODE, POS: POS, TITLES: TITLES, frags: frags, award: award, codeRow: codeRow };
+  var DTYM = window.DTYM = { TITLES: TITLES, frags: frags, award: award };
 
   /* =================================================================== */
   DTYM.run = function (EP) {
@@ -296,14 +269,7 @@
         }, 'btn-ghost'));
       r.appendChild(box);
 
-      /* fragment */
-      var f = award(EP.n);
-      var fr = h('div', { 'class': 'frag' },
-        h('div', { 'class': 'frag-glyph', 'aria-hidden': 'true', text: CODE[POS[EP.n]] }),
-        T('strong', 'frag.got', { k: f.length }),
-        codeRow(f),
-        T('p', f.length >= TOTAL ? 'frag.done' : 'frag.hint'));
-      r.appendChild(fr);
+      award(EP.n);
 
       var acts = h('div', { 'class': 'end-actions' });
       if (EP.n < TOTAL) {
@@ -313,10 +279,9 @@
         setNx(); var prev = EP.onLang; EP.onLang = function (cc) { setNx(); if (prev) { prev(cc); } };
         acts.appendChild(nx);
       }
-      acts.appendChild(h('a', { 'class': 'btn-ghost', href: f.length >= TOTAL ? 'index.html#code' : 'index.html#episodes', style: 'margin-top:32px', t: 'home' }));
+      acts.appendChild(h('a', { 'class': 'btn-ghost', href: 'index.html#episodes', style: 'margin-top:32px', t: 'home' }));
       acts.appendChild(h('button', { type: 'button', 'class': 'btn-ghost', style: 'margin-top:32px', t: 'restart', on: function () { location.reload(); } }));
       r.appendChild(acts);
-      r.appendChild(h('p', { 'class': 'sig' }, T('span', 'sig'), h('b', { text: 'MATINMHE', lang: 'en' })));
     }
 
     applyLang(lang, false, false);
@@ -326,6 +291,6 @@
   /* A note for the curious ones who open the console. */
   try {
     console.log('%c◉ DON’T TRUST YOUR MIND', 'color:#B51224;font-size:20px;font-weight:bold');
-    console.log('%cYou opened the console. Curious minds are the hardest to fool.\nThe code has 10 fragments. Each episode hides one. — matinmhe', 'color:#858585;font-size:13px');
+    console.log('%cYou opened the console. Curious minds are the hardest to fool.', 'color:#858585;font-size:13px');
   } catch (e) {}
 })();
