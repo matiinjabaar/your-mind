@@ -686,7 +686,7 @@ html[dir="rtl"] .footer-credit { text-align: right; }
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="assets/ep.js?v=2"></script>
+<script src="assets/ep.js?v=3"></script>
 <script>
 (function () {
   'use strict';
@@ -957,6 +957,9 @@ html[dir="rtl"] .footer-credit { text-align: right; }
     var slots = document.querySelectorAll('#ep-slots li');
     for (var i = 0; i < slots.length; i++) { slots[i].className = f.indexOf(i + 1) >= 0 ? 'on' : ''; }
     document.getElementById('ep-progress').textContent = dict['ep.prog'].replace('{n}', f.length);
+    if (f.length >= 10 && window.DTYM && DTYM.sumLink && !document.querySelector('.ep-progress + .sum-link')) {
+      var sl = DTYM.sumLink(); if (sl) { sl.style.marginTop = '18px'; document.querySelector('.ep-progress').insertAdjacentElement('afterend', sl); }
+    }
     var eps = document.querySelectorAll('.ep[data-ep]');
     for (var e = 0; e < eps.length; e++) {
       var n = +eps[e].getAttribute('data-ep'), done = f.indexOf(n) >= 0, st = eps[e].querySelector('.ep-st');

@@ -253,7 +253,25 @@
       r.appendChild(T('h1', 'intro.title', null, 'h1 display'));
       r.appendChild(h('div', { 'class': 'rule', 'aria-hidden': 'true' }));
       r.appendChild(T('p', 'intro.text', null, 'lead'));
-      r.appendChild(c.btn('btn.start', next));
+      var duo = DTYM.duo.get(EP.n);
+      if (duo) {
+        var tn = h('p', { 'class': 'duo-turn' }); r.insertBefore(tn, r.children[1]);
+        painted(function () { tn.textContent = xt('duo.turn', { a: duo.names[duo.turn] }); });
+      }
+      var start = c.btn('btn.start', next); r.appendChild(start);
+      if (!duo) {
+        var db = h('button', { type: 'button', 'class': 'btn-ghost duo-btn' }); r.appendChild(db);
+        painted(function () { db.textContent = xt('duo.btn'); });
+        db.addEventListener('click', function () {
+          start.hidden = db.hidden = true;
+          var f = DTYM.duoForm(function (names) {
+            DTYM.duo.set({ ep: EP.n, names: names, turn: 0, res: [] });
+            location.reload();
+          }, function () { f.remove(); start.hidden = db.hidden = false; });
+          r.insertBefore(f, db.nextSibling);
+          f.querySelector('input').focus();
+        });
+      }
       r.appendChild(T('p', 'note', null, 'note'));
     }
     ['ar', 'ku', 'en'].forEach(function (l) { I18N[l]['ep.name'] = '{x}'; });
@@ -288,6 +306,34 @@
       r.appendChild(T('h2', 'end.title', null, 'h1 display end-title'));
       var res = EP.end ? EP.end(c) : null;
       if (res) { r.appendChild(T('p', res.k, res.v, 'lead')); }
+      award(EP.n);
+      var duo = DTYM.duo.get(EP.n);
+      if (duo) {
+        /* friend mode: ask this player, then hand over or compare */
+        var holder = h('div', { 'class': 'duo-end' }); r.appendChild(holder);
+        holder.appendChild(DTYM.foolBox({ ep: EP.n, who: duo.names[duo.turn], save: duo.turn === 0, onPick: function (v) {
+          duo.res[duo.turn] = v; DTYM.duo.set(duo);
+          var old = holder.querySelector('.duo-next'); if (old) { old.remove(); }
+          var nx = h('div', { 'class': 'duo-next' }); holder.appendChild(nx);
+          if (duo.turn === 0) {
+            var pp = h('p', { 'class': 'lead' }), go = h('button', { type: 'button', 'class': 'btn' });
+            painted(function () { pp.textContent = xt('duo.pass', { b: duo.names[1] }); go.textContent = xt('duo.passbtn', { b: duo.names[1] }); });
+            go.addEventListener('click', function () { duo.turn = 1; DTYM.duo.set(duo); location.reload(); });
+            nx.appendChild(pp); nx.appendChild(go);
+          } else {
+            DTYM.duo.set(null);
+            nx.appendChild(DTYM.duoResult(duo));
+            var ag = h('button', { type: 'button', 'class': 'btn-ghost' });
+            painted(function () { ag.textContent = xt('duo.again'); });
+            ag.addEventListener('click', function () { DTYM.duo.set({ ep: EP.n, names: [duo.names[1], duo.names[0]], turn: 0, res: [] }); location.reload(); });
+            nx.appendChild(ag);
+          }
+          nx.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } }));
+        if (duo.turn === 0) { return; }
+      } else {
+        r.appendChild(DTYM.foolBox({ ep: EP.n }));
+      }
       r.appendChild(h('div', { 'class': 'rule', 'aria-hidden': 'true' }));
       r.appendChild(T('p', 'end.q', null, 'end-q'));
 
@@ -302,8 +348,8 @@
       var send = DTYM.sendBox({ ep: EP.n, textarea: ta, question: function () { return t('end.q'); }, toast: toast });
       if (send) { box.insertBefore(send, box.children[1]); }
       r.appendChild(box);
-
-      award(EP.n);
+      var vo = DTYM.voices(EP.n); if (vo) { r.appendChild(vo); }
+      var sl = DTYM.sumLink(); if (sl) { r.appendChild(sl); }
 
       var acts = h('div', { 'class': 'end-actions' });
       if (EP.n < TOTAL) {
@@ -320,6 +366,148 @@
 
     applyLang(lang, false, false);
     next();
+  };
+
+
+  /* =================================================================
+     EXTRAS: "did your mind fool you?", answers from others, the final
+     summary, and play-with-a-friend. Shared by every page.
+     ================================================================= */
+  var X = {
+    ar: {
+      'fool.q': 'بصراحة… هل خدعك عقلك في هذه الحلقة؟', 'fool.yes': 'نعم، خدعني', 'fool.no': 'لا، نجوت',
+      'fool.saved': 'سُجّل على هاتفك فقط. حصيلتك تظهر بعد الحلقات العشر.',
+      'voices.k': 'ماذا كتب غيرك', 'sum.link': 'أنهيت الحلقات العشر. شاهد حصيلتك',
+      'duo.btn': 'جرّبها مع صديق',
+      'duo.text': 'تلعبان على هذا الهاتف، كل واحد دوره. حين يأتي دور صديقك لا تنظر إلى الشاشة ولا تخبره بشيء.',
+      'duo.n1': 'اسم اللاعب الأول', 'duo.n2': 'اسم اللاعب الثاني', 'duo.d1': 'اللاعب 1', 'duo.d2': 'اللاعب 2',
+      'duo.priv': 'الأسماء تبقى على هذا الهاتف فقط، ولا تُرسل إلى أحد.', 'duo.go': 'ابدأ', 'duo.cancel': 'إلغاء',
+      'duo.turn': 'دور {a}', 'duo.fool': '{a}، بصراحة… هل خدعك عقلك؟',
+      'duo.pass': 'سلّم الهاتف إلى {b}. ولا تخبره بشيء!', 'duo.passbtn': 'أنا {b}، ابدأ دوري',
+      'duo.res': 'النتيجة', 'duo.got': 'خُدع', 'duo.safe': 'نجا',
+      'duo.both': 'عقلاكما خُدعا معاً. لا تثقا بهما.', 'duo.none': 'نجوتما معاً… أو هكذا يظن عقلاكما.',
+      'duo.one': '{w} صمد هذه المرة. هل كان ذكاءً… أم حظاً؟', 'duo.again': 'جولة أخرى مع صديق'
+    },
+    ku: {
+      'fool.q': 'ب ڕاستی… ئەرێ مێشکێ تە تو د ڤێ بەشێ دا خاپاندی؟', 'fool.yes': 'بەلێ، ئەز خاپاندم', 'fool.no': 'نە، ئەز ڕزگار بووم',
+      'fool.saved': 'تنێ ل سەر مۆبایلا تە هاتە پاراستن. ئەنجامێ تە پشتی دە بەشان دیار دبیت.',
+      'voices.k': 'خەلکێ دی چ نڤیسی', 'sum.link': 'تە هەر دە بەش ب دووماهی ئینان. ئەنجامێ خۆ ببینە',
+      'duo.btn': 'دگەل هەڤالەکی تاقی بکە',
+      'duo.text': 'هوین ل سەر ڤی مۆبایلی یاری دکەن، هەر ئێک ب نۆرەیا خۆ. دەمێ نۆرەیا هەڤالێ تە، سەحکە نەکە و چ تشتان بۆ نەبێژە.',
+      'duo.n1': 'ناڤێ یاریکەرێ ئێکێ', 'duo.n2': 'ناڤێ یاریکەرێ دوویێ', 'duo.d1': 'یاریکەر 1', 'duo.d2': 'یاریکەر 2',
+      'duo.priv': 'ناڤ تنێ ل سەر ڤی مۆبایلی دمینن و بۆ کەسێ نائێنە فرێکرن.', 'duo.go': 'دەستپێبکە', 'duo.cancel': 'هەلوەشاندن',
+      'duo.turn': 'نۆرەیا {a}', 'duo.fool': '{a}، ب ڕاستی… ئەرێ مێشکێ تە تو خاپاندی؟',
+      'duo.pass': 'مۆبایلێ بدە {b}. و چ تشتان بۆ نەبێژە!', 'duo.passbtn': 'ئەز {b}م، نۆرەیا من دەستپێبکە',
+      'duo.res': 'ئەنجام', 'duo.got': 'هاتە خاپاندن', 'duo.safe': 'ڕزگار بوو',
+      'duo.both': 'مێشکێ هەردووکان هوین خاپاندن. باوەریێ پێ نەکەن.', 'duo.none': 'هەردوو ڕزگار بوون… یان مێشکێ هەوە وەسا هزر دکەت.',
+      'duo.one': '{w} ئەڤجارە خۆ ڕاگرت. ئەرێ ژیری بوو… یان بەخت؟', 'duo.again': 'گەڕەکا دی دگەل هەڤالەکی'
+    },
+    en: {
+      'fool.q': 'Honestly… did your mind fool you in this episode?', 'fool.yes': 'YES, IT DID', 'fool.no': 'NO, I SURVIVED',
+      'fool.saved': 'Saved on your phone only. Your summary appears after all ten episodes.',
+      'voices.k': 'WHAT OTHERS WROTE', 'sum.link': 'YOU FINISHED ALL TEN. SEE YOUR SUMMARY',
+      'duo.btn': 'PLAY WITH A FRIEND',
+      'duo.text': 'You both play on this phone, one at a time. During your friend’s turn, don’t look and don’t tell them anything.',
+      'duo.n1': 'First player’s name', 'duo.n2': 'Second player’s name', 'duo.d1': 'Player 1', 'duo.d2': 'Player 2',
+      'duo.priv': 'Names stay on this phone only. They are never sent anywhere.', 'duo.go': 'START', 'duo.cancel': 'CANCEL',
+      'duo.turn': '{a}’s turn', 'duo.fool': '{a}, honestly… did your mind fool you?',
+      'duo.pass': 'Hand the phone to {b}. Don’t tell them anything!', 'duo.passbtn': 'I’M {b}, START MY TURN',
+      'duo.res': 'THE RESULT', 'duo.got': 'fooled', 'duo.safe': 'survived',
+      'duo.both': 'Both your minds were fooled. Don’t trust them.', 'duo.none': 'You both survived… or so your minds think.',
+      'duo.one': '{w} held out this time. Was it smarts… or luck?', 'duo.again': 'ANOTHER ROUND WITH A FRIEND'
+    }
+  };
+  function xl() { var l = document.documentElement.lang; return X[l] ? l : 'ar'; }
+  function xt(k, v) { var s = X[xl()][k] || X.ar[k] || k; return v ? s.replace(/\{(\w+)\}/g, function (_, n) { return v[n] !== undefined ? v[n] : ''; }) : s; }
+  function xe(tag, cls, txt) { var e = document.createElement(tag); if (cls) { e.className = cls; } if (txt !== undefined) { e.textContent = txt; } return e; }
+  /* elements built here repaint themselves when the page language changes */
+  var painters = [];
+  function painted(f) { painters.push(f); f(); return f; }
+  try { new MutationObserver(function () { painters.forEach(function (f) { f(); }); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] }); } catch (e) {}
+  DTYM.xt = xt; DTYM.painted = painted;
+
+  /* ---------- did your mind fool you? (stored per episode, this device only) ---------- */
+  var FOOLKEY = 'dtym-fooled';
+  function fooled() { try { return JSON.parse(localStorage.getItem(FOOLKEY) || '{}') || {}; } catch (e) { return {}; } }
+  DTYM.fooled = fooled;
+  /* o: { ep, who (optional name), save (default true), onPick(bool) } */
+  DTYM.foolBox = function (o) {
+    var box = xe('div', 'fool-box'), q = xe('p', 'fool-q'), row = xe('div', 'fool-row'), note = xe('p', 'send-note');
+    var yes = xe('button', 'opt'), no = xe('button', 'opt'); yes.type = no.type = 'button';
+    row.appendChild(yes); row.appendChild(no); box.appendChild(q); box.appendChild(row); box.appendChild(note);
+    var saveIt = o.save !== false, prev = saveIt ? fooled()[o.ep] : undefined, picked = prev === undefined ? null : prev;
+    painted(function () {
+      q.textContent = o.who ? xt('duo.fool', { a: o.who }) : xt('fool.q');
+      yes.textContent = xt('fool.yes'); no.textContent = xt('fool.no');
+      note.textContent = picked !== null && saveIt ? xt('fool.saved') : '';
+      yes.setAttribute('aria-pressed', picked === true ? 'true' : 'false'); no.setAttribute('aria-pressed', picked === false ? 'true' : 'false');
+    });
+    function pick(v) {
+      picked = v;
+      if (saveIt) { var f = fooled(); f[o.ep] = v; try { localStorage.setItem(FOOLKEY, JSON.stringify(f)); } catch (e) {} }
+      painters.forEach(function (f) { f(); });
+      if (o.onPick) { o.onPick(v); }
+    }
+    yes.addEventListener('click', function () { pick(true); }); no.addEventListener('click', function () { pick(false); });
+    return box;
+  };
+
+  /* ---------- answers from others ----------
+     Chosen by the creator from the form's responses. Add up to 3 per episode,
+     exactly as people wrote them (no names). Empty list = section hidden. */
+  var VOICES = {
+    1: [], 2: [], 3: [], 4: [], 5: [], 6: [], 7: [], 8: [], 9: [], 10: []
+  };
+  DTYM.voices = function (ep) {
+    var v = VOICES[ep] || []; if (!v.length) { return null; }
+    var box = xe('div', 'voices'), k = xe('p', 'kicker'); box.appendChild(k);
+    painted(function () { k.textContent = xt('voices.k'); });
+    v.slice(0, 3).forEach(function (s) { var b = xe('blockquote', '', '«' + s + '»'); b.dir = 'auto'; box.appendChild(b); });
+    return box;
+  };
+
+  /* ---------- link to the summary, once all ten are done ---------- */
+  DTYM.sumLink = function () {
+    if (frags().length < TOTAL) { return null; }
+    var a = xe('a', 'btn sum-link'); a.href = 'summary.html';
+    painted(function () { a.textContent = xt('sum.link') + (xl() === 'en' ? ' →' : ' ←'); });
+    return a;
+  };
+
+  /* ---------- play with a friend (state lives in this tab only) ---------- */
+  var DUOKEY = 'dtym-duo';
+  DTYM.duo = {
+    get: function (ep) { try { var d = JSON.parse(sessionStorage.getItem(DUOKEY) || 'null'); return d && d.ep === ep ? d : null; } catch (e) { return null; } },
+    set: function (d) { try { if (d) { sessionStorage.setItem(DUOKEY, JSON.stringify(d)); } else { sessionStorage.removeItem(DUOKEY); } } catch (e) {} }
+  };
+  /* the setup form; onGo(names) */
+  DTYM.duoForm = function (onGo, onCancel) {
+    var box = xe('div', 'duo-form'), p = xe('p', 'lead'), i1 = xe('input'), i2 = xe('input'), pr = xe('p', 'send-note');
+    var go = xe('button', 'btn'), cancel = xe('button', 'btn-ghost'); go.type = cancel.type = 'button';
+    [i1, i2].forEach(function (i) { i.type = 'text'; i.maxLength = 24; i.autocomplete = 'off'; });
+    painted(function () {
+      p.textContent = xt('duo.text'); i1.placeholder = xt('duo.n1'); i2.placeholder = xt('duo.n2');
+      i1.setAttribute('aria-label', xt('duo.n1')); i2.setAttribute('aria-label', xt('duo.n2'));
+      pr.textContent = xt('duo.priv'); go.textContent = xt('duo.go'); cancel.textContent = xt('duo.cancel');
+    });
+    go.addEventListener('click', function () { onGo([i1.value.trim() || xt('duo.d1'), i2.value.trim() || xt('duo.d2')]); });
+    cancel.addEventListener('click', onCancel);
+    [p, i1, i2, pr, go, cancel].forEach(function (e) { box.appendChild(e); });
+    return box;
+  };
+  /* the comparison card after both turns */
+  DTYM.duoResult = function (d) {
+    var box = xe('div', 'duo-res'), k = xe('p', 'kicker'), rows = xe('div', 'duo-rows'), v = xe('p', 'lead');
+    box.appendChild(k); box.appendChild(rows); box.appendChild(v);
+    painted(function () {
+      k.textContent = xt('duo.res'); rows.textContent = '';
+      d.names.forEach(function (n, i) {
+        var r = xe('div', 'duo-row ' + (d.res[i] ? 'got' : 'safe'));
+        r.appendChild(xe('b', '', n)); r.appendChild(xe('span', '', xt(d.res[i] ? 'duo.got' : 'duo.safe'))); rows.appendChild(r);
+      });
+      v.textContent = d.res[0] && d.res[1] ? xt('duo.both') : (!d.res[0] && !d.res[1] ? xt('duo.none') : xt('duo.one', { w: d.names[d.res[0] ? 1 : 0] }));
+    });
+    return box;
   };
 
   /* A note for the curious ones who open the console. */

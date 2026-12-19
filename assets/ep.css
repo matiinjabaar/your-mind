@@ -241,3 +241,25 @@ html[lang="en"] .stroop { font-family: var(--font-body); }
 .send-box .btn { margin-top: 0; width: 100%; }
 .send-box .btn[disabled] { opacity: 1; background: transparent; color: #4fc27a; border-color: #4fc27a; }
 .send-note { margin-top: 10px; color: var(--gray); font-size: .85rem; text-align: center; max-width: 40ch; }
+
+/* ---------- extras: fooled?, voices, summary link, friend mode ---------- */
+.fool-box { margin-top: 26px; width: 100%; max-width: 480px; }
+.fool-q { font-weight: 800; font-size: 1.1rem; line-height: 1.7; }
+.fool-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.fool-row .opt { width: 100%; justify-content: center; text-align: center; }
+.voices { margin-top: 34px; width: 100%; max-width: 480px; }
+.voices blockquote { margin: 12px 0 0; padding: 14px 16px; border-inline-start: 3px solid var(--red); background: var(--bg-2); color: var(--fg); line-height: 1.8; text-align: start; }
+.sum-link { margin-top: 30px; }
+.duo-btn { margin-top: 14px; }
+.duo-turn { color: var(--red); font-weight: 800; letter-spacing: calc(.15em * var(--ts)); margin-bottom: 6px; }
+.duo-form { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 12px; margin-top: 18px; }
+.duo-form input { width: 100%; padding: 14px; background: var(--bg-2); border: 1px solid var(--line); color: var(--fg); font: inherit; }
+.duo-form input:focus { outline: none; border-color: var(--red); }
+.duo-form .btn, .duo-form .btn-ghost { margin-top: 0; }
+.duo-end { width: 100%; max-width: 480px; }
+.duo-next { margin-top: 26px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.duo-res { width: 100%; }
+.duo-rows { display: grid; gap: 8px; margin: 12px 0; }
+.duo-row { display: flex; justify-content: space-between; padding: 14px 16px; border: 1px solid var(--line); }
+.duo-row.got span { color: var(--red); font-weight: 800; }
+.duo-row.safe span { color: #4fc27a; font-weight: 800; }

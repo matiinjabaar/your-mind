@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050505">
+<meta name="color-scheme" content="dark">
+<title>حصيلتك — DON’T TRUST YOUR MIND</title>
+<meta name="description" content="كم مرة خدعك عقلك؟">
+<script>
+(function () {
+  var root = document.documentElement, lang = 'ar', s = null;
+  try { s = localStorage.getItem('dtym-lang'); } catch (e) {}
+  if (s === 'ar' || s === 'ku' || s === 'en') { lang = s; }
+  root.lang = lang; root.dir = lang === 'en' ? 'ltr' : 'rtl'; root.className += ' js';
+})();
+</script>
+<link rel="stylesheet" href="assets/ep.css?v=3">
+<style>
+.sum-n { font-size: clamp(4.5rem, 22vw, 8rem); line-height: 1; color: var(--red); font-family: var(--font-display); margin: 10px 0; }
+.sum-list { list-style: none; padding: 0; margin: 26px 0 0; width: 100%; max-width: 480px; display: grid; gap: 6px; text-align: start; }
+.sum-list li { display: flex; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); }
+.sum-list li span:last-child { font-weight: 800; white-space: nowrap; }
+.sum-list .got span:last-child { color: var(--red); } .sum-list .safe span:last-child { color: #4fc27a; } .sum-list .none span:last-child { color: var(--gray); }
+</style>
+</head>
+<body>
+<a class="skip" href="#main" data-k="skip"></a>
+<header class="bar"><div class="wrap bar-in">
+  <a class="back" href="index.html#episodes"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M16 9H3M8 4L3 9l5 5"/></svg><span data-k="back"></span></a>
+  <div class="lang" id="lang" role="group" aria-label="Language">
+    <button type="button" data-lang="ar" lang="ar">العربية</button><button type="button" data-lang="ku" lang="ku">بادینی</button><button type="button" data-lang="en" lang="en">EN</button>
+  </div></div></header>
+<main id="main"><section class="stage is-active"><div class="wrap center" id="run"></div></section></main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="assets/ep.js?v=3"></script>
+<script>
+(function () {
+  var S = {
+    ar: { skip: 'تخطَّ إلى المحتوى', back: 'الرئيسية', k: 'حصيلتك', of: 'مرات من 10 خدعك عقلك',
+      b0: 'عقل حذر جداً… أو عقل يخدعك بأنه لا ينخدع.', b1: 'مثل أغلب البشر: عقلك يختصر الطريق، وأحياناً يختصر الحقيقة.', b2: 'عقلك فنّان في الخداع. والخبر الجيد: أنت الآن تعرف ذلك.',
+      miss: 'لم تجب عن سؤال «هل خدعك عقلك؟» في {m} حلقات.', got: 'خدعني', safe: 'نجوت', none: '—',
+      share: 'شارك حصيلتك كصورة', home: 'العودة إلى الرئيسية', saved: 'حُفظت الصورة.',
+      notyet: 'لم تنهِ الحلقات العشر بعد. أنهيت {d} من 10.', cont: 'أكمل الحلقات', img: 'عقلي خدعني {n} مرات من 10. وأنت؟' },
+    ku: { skip: 'بازدە بۆ ناڤەڕۆکێ', back: 'سەرەکی', k: 'ئەنجامێ تە', of: 'جار ژ 10 مێشکێ تە تو خاپاندی',
+      b0: 'مێشکەکێ گەلەک هشیار… یان مێشکەک کو تە دخاپینیت کو ناهێتە خاپاندن.', b1: 'وەکی پترییا مرۆڤان: مێشکێ تە ڕێکێ کورت دکەت، و جاران ڕاستیێ ژی کورت دکەت.', b2: 'مێشکێ تە هونەرمەندێ خاپاندنێ یە. نووچەیا باش: نوکە تو ڤێ دزانی.',
+      miss: 'تە بەرسڤا «ئەرێ مێشکێ تە تو خاپاندی؟» د {m} بەشان دا نەدایە.', got: 'خاپاندم', safe: 'ڕزگار بووم', none: '—',
+      share: 'ئەنجامێ خۆ وەکی وێنە بەلاڤ بکە', home: 'بزڤڕە بۆ لاپەڕێ سەرەکی', saved: 'وێنە هاتە پاراستن.',
+      notyet: 'تە هێشتا هەر دە بەش ب دووماهی نەئینایە. تە {d} ژ 10 ب دووماهی ئینان.', cont: 'بەشان تەمام بکە', img: 'مێشکێ من ئەز {n} جار ژ 10 خاپاندم. و تو؟' },
+    en: { skip: 'Skip to content', back: 'HOME', k: 'YOUR SUMMARY', of: 'times out of 10 your mind fooled you',
+      b0: 'A very careful mind… or a mind fooling you into thinking it can’t be fooled.', b1: 'Like most humans: your mind takes shortcuts, and sometimes it shortcuts the truth.', b2: 'Your mind is an artist of deception. The good news: now you know it.',
+      miss: 'You skipped “did your mind fool you?” in {m} episodes.', got: 'fooled', safe: 'survived', none: '—',
+      share: 'SHARE YOUR SUMMARY AS AN IMAGE', home: 'BACK TO HOME', saved: 'Image saved.',
+      notyet: 'You haven’t finished all ten yet. You finished {d} of 10.', cont: 'CONTINUE THE EPISODES', img: 'My mind fooled me {n} times out of 10. And you?' }
+  };
+  var root = document.documentElement, run = document.getElementById('run');
+  function L() { return S[root.lang] || S.ar; }
+  function e(tag, cls, txt) { var x = document.createElement(tag); if (cls) { x.className = cls; } if (txt !== undefined) { x.textContent = txt; } return x; }
+  function toast(s) { var t = document.getElementById('toast'); t.textContent = s; t.classList.add('is-show'); setTimeout(function () { t.classList.remove('is-show'); }, 2600); }
+  var done = DTYM.frags(), F = DTYM.fooled(), n = 0, miss = 0;
+  for (var i = 1; i <= 10; i++) { if (F[i] === true) { n++; } else if (F[i] === undefined) { miss++; } }
+
+  function draw() {
+    var l = L(); run.textContent = '';
+    document.querySelectorAll('[data-k]').forEach(function (x) { x.textContent = l[x.getAttribute('data-k')]; });
+    document.title = l.k + ' — DON’T TRUST YOUR MIND';
+    document.querySelectorAll('#lang button').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-lang') === root.lang ? 'true' : 'false'); });
+    run.appendChild(e('p', 'kicker', l.k));
+    if (done.length < 10) {
+      run.appendChild(e('p', 'lead', l.notyet.replace('{d}', done.length)));
+      var c = e('a', 'btn', l.cont); c.href = 'index.html#episodes'; run.appendChild(c); return;
+    }
+    var sn = e('p', 'sum-n display', n + ' / 10'); sn.dir = 'ltr'; run.appendChild(sn);
+    run.appendChild(e('h1', 'h2 display', l.of));
+    run.appendChild(e('div', 'rule'));
+    run.appendChild(e('p', 'lead', n <= 2 ? l.b0 : n <= 6 ? l.b1 : l.b2));
+    if (miss) { run.appendChild(e('p', 'send-note', l.miss.replace('{m}', miss))); }
+    var ul = e('ol', 'sum-list');
+    for (var k = 1; k <= 10; k++) {
+      var st = F[k] === true ? 'got' : F[k] === false ? 'safe' : 'none', li = e('li', st);
+      li.appendChild(e('span', '', (k < 10 ? '0' : '') + k + ' · ' + DTYM.TITLES[root.lang][k - 1]));
+      li.appendChild(e('span', '', l[st])); ul.appendChild(li);
+    }
+    run.appendChild(ul);
+    var sh = e('button', 'btn', l.share); sh.type = 'button'; sh.addEventListener('click', share); run.appendChild(sh);
+    var hm = e('a', 'btn-ghost', l.home); hm.href = 'index.html'; hm.style.marginTop = '20px'; run.appendChild(hm);
+  }
+
+  function image(cb) {
+    var c = document.createElement('canvas'), W = 1080, H = 1350; c.width = W; c.height = H;
+    var x = c.getContext('2d'), l = L(), rtl = root.lang !== 'en';
+    var f = getComputedStyle(document.body).fontFamily;
+    x.fillStyle = '#050505'; x.fillRect(0, 0, W, H);
+    x.strokeStyle = '#B51224'; x.lineWidth = 6; x.strokeRect(40, 40, W - 80, H - 80);
+    x.textAlign = 'center'; x.direction = rtl ? 'rtl' : 'ltr';
+    x.fillStyle = '#858585'; x.font = '700 40px ' + f; x.fillText('DON’T TRUST YOUR MIND', W / 2, 170);
+    x.fillStyle = '#B51224'; x.font = '700 300px Georgia, serif'; x.direction = 'ltr'; x.fillText(n + '/10', W / 2, 560); x.direction = rtl ? 'rtl' : 'ltr';
+    x.fillStyle = '#F5F5F5'; x.font = '800 54px ' + f;
+    wrap(x, l.img.replace('{n}', n), W / 2, 760, 880, 80);
+    x.fillStyle = '#858585'; x.font = '400 40px ' + f;
+    wrap(x, n <= 2 ? l.b0 : n <= 6 ? l.b1 : l.b2, W / 2, 960, 880, 60);
+    x.fillStyle = '#F5F5F5'; x.font = '700 36px ' + f; x.direction = 'ltr';
+    x.fillText('matiinjabaar.github.io/your-mind', W / 2, H - 110);
+    c.toBlob(cb, 'image/png');
+  }
+  function wrap(x, s, cx, y, max, lh) {
+    var w = s.split(' '), line = '';
+    w.forEach(function (word) { var t = line ? line + ' ' + word : word; if (x.measureText(t).width > max && line) { x.fillText(line, cx, y); y += lh; line = word; } else { line = t; } });
+    if (line) { x.fillText(line, cx, y); }
+  }
+  function share() {
+    image(function (blob) {
+      var file = new File([blob], 'my-mind.png', { type: 'image/png' }), url = location.origin + location.pathname.replace(/summary\.html$/, '');
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], text: L().img.replace('{n}', n) + '\n' + url }).catch(function () {}); return; }
+      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'my-mind.png'; document.body.appendChild(a); a.click(); a.remove(); toast(L().saved);
+    });
+  }
+  document.querySelectorAll('#lang button').forEach(function (b) { b.addEventListener('click', function () {
+    var l = b.getAttribute('data-lang'); root.lang = l; root.dir = l === 'en' ? 'ltr' : 'rtl'; try { localStorage.setItem('dtym-lang', l); } catch (er) {} draw();
+  }); });
+  draw();
+})();
+</script>
+</body>
+</html>

@@ -177,7 +177,7 @@ html[dir="rtl"] .tbar i { transform-origin: right; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 </style>
-<link rel="stylesheet" href="assets/ep.css?v=2">
+<link rel="stylesheet" href="assets/ep.css?v=3">
 </head>
 
 <body>
@@ -356,7 +356,7 @@ html[dir="rtl"] .tbar i { transform-origin: right; }
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="assets/ep.js?v=2"></script>
+<script src="assets/ep.js?v=3"></script>
 <script>
 (function () {
   'use strict';
@@ -687,7 +687,7 @@ html[dir="rtl"] .tbar i { transform-origin: right; }
     $('ex-b-you').textContent = a.b ? t('ex.b.' + a.b) : '';
     $('ex-c-you').textContent = a.c.saw ? t('ex.c.' + a.c.saw) : '';
     var f = fooledCount();
-    if (S.stage === 'end' && window.DTYM) { DTYM.award(1); }
+    if (S.stage === 'end' && window.DTYM) { DTYM.award(1); if (DTYM.sumLink && !document.querySelector('#s-end .sum-link')) { var sl = DTYM.sumLink(); if (sl) { var acts = document.querySelector('#s-end .end-actions'); acts.parentNode.insertBefore(sl, acts); } } }
     $('end-text').textContent = f === 0 ? t('end.t0') : (f === 3 ? t('end.t3') : fmt(t('end.tn'), { n: f }));
   }
 
@@ -861,6 +861,11 @@ html[dir="rtl"] .tbar i { transform-origin: right; }
     var box = $('ep1-share'), ta = $('ep1-ans');
     var send = window.DTYM && DTYM.sendBox({ ep: 1, textarea: ta, question: function () { return t('end.q'); }, toast: showToast });
     if (send) { box.appendChild(send); box.hidden = false; }
+    if (window.DTYM && DTYM.foolBox) {
+      var rule = box.parentNode.querySelector('.rule');
+      rule.parentNode.insertBefore(DTYM.foolBox({ ep: 1 }), rule);
+      var vo = DTYM.voices(1); if (vo) { box.parentNode.insertBefore(vo, box.nextSibling); }
+    }
     var ph = { ar: 'اكتب جوابك هنا…', ku: 'بەرسڤا خۆ ل ڤێرە بنڤیسە…', en: 'Write your answer here…' };
     var setPh = function () { ta.placeholder = ph[S.lang] || ph.ar; };
     setPh(); new MutationObserver(setPh).observe(root, { attributes: true, attributeFilter: ['lang'] });
